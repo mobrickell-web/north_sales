@@ -2,22 +2,39 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ClipboardList } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  ClipboardList,
+  Filter,
+  Printer,
+  Search,
+} from "lucide-react";
 
 import { AdminAlert } from "@/components/admin/admin-ui";
+import { AdminDropdown } from "@/components/admin/admin-dropdown";
 import { DashboardShell } from "@/components/client/dashboard-shell";
+import { SalesAreaLinks } from "@/components/client/sales-area-links";
 import {
   DashboardCard,
   LocalDate,
   ScoreBar,
 } from "@/components/client/dashboard-ui";
+import {
+  BaselinesTable,
+  EmptyState,
+  ImprovementsList,
+  KpiPanel,
+  MilestonesTable,
+  formatDate,
+  groupLatestKpis,
+  statusLabel,
+} from "@/components/client/implementation-records";
 import type {
-  ClientBaseline,
   ClientDashboardAssessmentHistoryItem,
   ClientDashboardData,
-  ClientImprovement,
-  ClientKpi,
-  ClientMilestone,
+  ClientEngagementStep,
+  ClientEngagementView,
   ClientReport,
 } from "@/lib/client-dashboard";
 import { downloadClientReport } from "@/lib/client-report-api";
@@ -28,233 +45,10 @@ function resultsHref(instanceId: string) {
   return `/dashboard/results/${encodeURIComponent(instanceId)}`;
 }
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
-function formatNumber(value: number, unit?: string | null): string {
-  const formatted = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(value);
-  return unit ? `${formatted} ${unit}` : formatted;
-}
-
-function statusLabel(status: string): string {
-  return status
-    .toLowerCase()
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-function EmptyState({ message }: { message: string }) {
-  return (
-    <p className="rounded-lg border border-dashed border-admin-border bg-admin-soft/40 px-4 py-6 text-center text-[14px] text-admin-muted">
-      {message}
-    </p>
-  );
-}
-
 function isCompleted(
   item: Pick<ClientDashboardAssessmentHistoryItem, "status" | "overallScore">,
 ) {
   return item.status === "COMPLETED" && item.overallScore != null;
-}
-
-function groupLatestKpis(rows: ClientKpi[]) {
-  const byKey = new Map<string, ClientKpi[]>();
-  for (const row of rows) {
-    const list = byKey.get(row.metricKey) ?? [];
-    list.push(row);
-    byKey.set(row.metricKey, list);
-  }
-
-  return [...byKey.entries()].map(([metricKey, list]) => {
-    const sorted = [...list].sort(
-      (a, b) =>
-        new Date(b.measuredAt).getTime() - new Date(a.measuredAt).getTime(),
-    );
-    const latest = sorted[0];
-    const previous = sorted[1];
-    const delta = previous && latest ? latest.value - previous.value : null;
-    return { metricKey, latest, previous, delta };
-  });
-}
-
-function BaselinesTable({ rows }: { rows: ClientBaseline[] }) {
-  if (rows.length === 0) {
-    return (
-      <EmptyState message="No baseline measurements have been published for your account yet." />
-    );
-  }
-
-  return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-left text-[13px]">
-        <thead className="text-[11px] font-semibold tracking-[0.08em] text-admin-muted uppercase">
-          <tr className="border-b border-admin-border-subtle">
-            <th className="px-1 py-2 font-semibold">Metric</th>
-            <th className="px-1 py-2 font-semibold">Value</th>
-            <th className="px-1 py-2 font-semibold">Measured</th>
-            <th className="px-1 py-2 font-semibold">Source</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              className="border-b border-admin-border-subtle text-admin-assessment-text last:border-0"
-            >
-              <td className="px-1 py-3">{row.label}</td>
-              <td className="px-1 py-3">{formatNumber(row.value, row.unit)}</td>
-              <td className="px-1 py-3">{formatDate(row.measuredAt)}</td>
-              <td className="px-1 py-3 text-admin-muted">
-                {row.source ?? "—"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function ImprovementsList({ rows }: { rows: ClientImprovement[] }) {
-  if (rows.length === 0) {
-    return (
-      <EmptyState message="No agreed improvements have been published for your account yet." />
-    );
-  }
-
-  return (
-    <ul className="flex flex-col divide-y divide-admin-border-subtle">
-      {rows.map((row) => (
-        <li
-          key={row.id}
-          className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-start sm:justify-between"
-        >
-          <div className="min-w-0">
-            <p className="text-[14px] font-semibold text-admin-assessment-text">
-              {row.title}
-            </p>
-            {row.description ? (
-              <p className="mt-1 text-[13px] leading-relaxed text-admin-muted">
-                {row.description}
-              </p>
-            ) : null}
-            <p className="mt-2 text-[12px] text-admin-muted">
-              Owner:{" "}
-              {[row.ownerName, row.ownerSide].filter(Boolean).join(" · ") ||
-                "—"}
-              {row.targetDate ? ` · Target ${formatDate(row.targetDate)}` : ""}
-            </p>
-          </div>
-          <span className="shrink-0 text-[11px] font-semibold tracking-[0.08em] text-admin-gold-deep uppercase">
-            {statusLabel(row.status)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function KpiPanel({ rows }: { rows: ClientKpi[] }) {
-  if (rows.length === 0) {
-    return (
-      <EmptyState message="No KPI measurements have been published for your account yet." />
-    );
-  }
-
-  const groups = groupLatestKpis(rows);
-
-  return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {groups.map(({ metricKey, latest, previous, delta }) => (
-        <article
-          key={metricKey}
-          className="rounded-xl border border-admin-border bg-admin-soft/30 px-4 py-4"
-        >
-          <p className="text-[11px] font-semibold tracking-[0.1em] text-admin-muted uppercase">
-            {metricKey.replace(/_/g, " ")}
-          </p>
-          <p className="mt-3 text-[28px] leading-none font-bold text-admin-navy">
-            {formatNumber(latest.value)}
-          </p>
-          <p className="mt-2 text-[12px] text-admin-muted">
-            Measured {formatDate(latest.measuredAt)}
-            {latest.target !== null
-              ? ` · Target ${formatNumber(latest.target)}`
-              : ""}
-          </p>
-          {delta !== null ? (
-            <p
-              className={`mt-3 text-[13px] font-medium ${
-                delta >= 0 ? "text-emerald-700" : "text-red-600"
-              }`}
-            >
-              {delta >= 0 ? "+" : ""}
-              {formatNumber(delta)} vs prior ({formatDate(previous?.measuredAt)}
-              )
-            </p>
-          ) : (
-            <p className="mt-3 text-[13px] text-admin-muted">
-              First recorded measurement
-            </p>
-          )}
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function MilestonesTable({ rows }: { rows: ClientMilestone[] }) {
-  if (rows.length === 0) {
-    return (
-      <EmptyState message="No implementation schedule items have been published yet." />
-    );
-  }
-
-  return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-left text-[13px]">
-        <thead className="text-[11px] font-semibold tracking-[0.08em] text-admin-muted uppercase">
-          <tr className="border-b border-admin-border-subtle">
-            <th className="px-1 py-2 font-semibold">Milestone</th>
-            <th className="px-1 py-2 font-semibold">Start</th>
-            <th className="px-1 py-2 font-semibold">Due</th>
-            <th className="px-1 py-2 font-semibold">Owner</th>
-            <th className="px-1 py-2 font-semibold">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              className="border-b border-admin-border-subtle text-admin-assessment-text last:border-0"
-            >
-              <td className="px-1 py-3">{row.title}</td>
-              <td className="px-1 py-3">{formatDate(row.startDate)}</td>
-              <td className="px-1 py-3">{formatDate(row.dueDate)}</td>
-              <td className="px-1 py-3 text-admin-muted">
-                {[row.ownerName, row.ownerSide].filter(Boolean).join(" · ") ||
-                  "—"}
-              </td>
-              <td className="px-1 py-3 font-medium text-admin-gold-deep">
-                {statusLabel(row.status)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
 function ReportsList({ rows }: { rows: ClientReport[] }) {
@@ -353,6 +147,260 @@ function ReportsList({ rows }: { rows: ClientReport[] }) {
   );
 }
 
+function EngagementSummaryCards({
+  data,
+  groups,
+}: {
+  data: ClientDashboardData;
+  groups: ReturnType<typeof groupLatestKpis>;
+}) {
+  const tracked = groups.length;
+  const withTargets = groups.filter(
+    ({ latest }) => latest.target !== null,
+  ).length;
+
+  return (
+    <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+      <section className="rounded-2xl border border-admin-border bg-admin-surface p-6 shadow-admin-card">
+        <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-muted uppercase">
+          Tracked KPIs Improving
+        </p>
+        <p className="mt-5 text-[40px] leading-none font-bold text-admin-navy">
+          {data.kpisImproving}
+          <span className="text-[16px] font-semibold text-admin-muted">
+            {" "}
+            / {tracked}
+          </span>
+        </p>
+        <p className="mt-4 text-[12px] text-admin-muted">
+          Based on recorded measurements.
+        </p>
+      </section>
+
+      <section className="rounded-2xl border border-admin-border bg-admin-surface p-6 shadow-admin-card">
+        <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-muted uppercase">
+          Agreed Targets Reached
+        </p>
+        <p className="mt-5 text-[40px] leading-none font-bold text-admin-navy">
+          {data.targetsReached}
+          <span className="text-[16px] font-semibold text-admin-muted">
+            {" "}
+            / {withTargets}
+          </span>
+        </p>
+        <p className="mt-4 text-[12px] text-admin-muted">
+          Latest reading at or above target.
+        </p>
+      </section>
+
+      <section className="rounded-2xl border border-admin-gold/50 bg-admin-warning-bg p-6 shadow-admin-card">
+        <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-gold-deep uppercase">
+          Open Implementation Actions
+        </p>
+        <p className="mt-5 text-[40px] leading-none font-bold text-admin-navy">
+          {data.openActions}
+        </p>
+        <a
+          href="#implementation-table"
+          className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-admin-gold-deep hover:underline"
+        >
+          View action items
+          <ArrowRight className="size-3.5" />
+        </a>
+      </section>
+    </div>
+  );
+}
+
+function EngagementTimeline({
+  engagement,
+}: {
+  engagement: ClientEngagementView;
+}) {
+  if (!engagement.configured) {
+    return (
+      <DashboardCard
+        title="Engagement timeline"
+        description="The agreed duration and progress of your engagement."
+      >
+        <EmptyState message="Engagement details have not been configured yet." />
+      </DashboardCard>
+    );
+  }
+
+  const elapsed = engagement.elapsedPercent ?? 0;
+  return (
+    <DashboardCard
+      title="Engagement timeline"
+      description="Time elapsed in the agreed engagement period — not work completed."
+    >
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-admin-muted uppercase">
+            Agreed duration
+          </p>
+          <p className="mt-1 text-[22px] font-bold text-admin-navy">
+            {engagement.durationLabel ?? "—"}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-admin-muted uppercase">
+            Current day
+          </p>
+          <p className="mt-1 text-[22px] font-bold text-admin-navy">
+            {engagement.currentDay ?? "—"}
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-4 text-[13px] text-admin-muted">
+        <CalendarDays className="mr-1.5 inline size-3.5" />
+        {formatDate(engagement.startDate)} – {formatDate(engagement.endDate)}
+      </p>
+
+      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-admin-soft">
+        <div
+          className="h-full rounded-full bg-admin-assessment-gold"
+          style={{ width: `${elapsed}%` }}
+        />
+      </div>
+      <p className="mt-2 text-[12px] text-admin-muted">
+        {elapsed}% of engagement period elapsed
+      </p>
+
+      <div className="mt-4 rounded-lg border border-admin-border-subtle bg-admin-soft/40 px-4 py-3">
+        <p className="text-[11px] font-semibold tracking-[0.1em] text-admin-muted uppercase">
+          Progress review
+        </p>
+        <p className="mt-1 text-[14px] font-semibold text-admin-navy">
+          {engagement.reviewStatus ?? "No progress review recorded"}
+        </p>
+        {engagement.reviewNote ? (
+          <p className="mt-1 text-[13px] leading-relaxed text-admin-muted">
+            {engagement.reviewNote}
+          </p>
+        ) : null}
+      </div>
+    </DashboardCard>
+  );
+}
+
+function AssessmentImplementationTable({
+  rows,
+}: {
+  rows: ClientEngagementStep[];
+}) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("All");
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const statuses = ["All", "Completed", "In review", "In progress", "Ongoing"];
+  const filtered = rows.filter((row) => {
+    const matchesStatus = status === "All" || row.status === status;
+    const normalized = query.trim().toLowerCase();
+    const matchesQuery =
+      !normalized ||
+      `${row.question} ${row.focus} ${row.ownerName ?? ""} ${row.status}`
+        .toLowerCase()
+        .includes(normalized);
+    return matchesStatus && matchesQuery;
+  });
+
+  return (
+    <DashboardCard
+      title="Assessment & Implementation"
+      description="The five agreed steps, their records, and review controls."
+    >
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <label className="relative flex-1">
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-subtle" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search findings"
+            aria-label="Search findings"
+            className="h-10 w-full rounded-lg border border-admin-border-strong bg-admin-surface pr-3 pl-9 text-[13px] outline-none focus:border-admin-info focus:ring-2 focus:ring-admin-info/15"
+          />
+        </label>
+        <div className="w-full sm:w-[150px]">
+          <AdminDropdown
+            value={status}
+            onChange={setStatus}
+            options={statuses}
+            icon={Filter}
+            ariaLabel="Filter by status"
+          />
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState message="No findings match your search." />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="min-w-[900px] w-full text-left text-[13px]">
+            <thead className="text-[11px] font-semibold tracking-[0.08em] text-admin-muted uppercase">
+              <tr className="border-b border-admin-border-subtle">
+                <th className="px-2 py-2 font-semibold">Step</th>
+                <th className="px-2 py-2 font-semibold">Question</th>
+                <th className="px-2 py-2 font-semibold">Focus</th>
+                <th className="px-2 py-2 font-semibold">Priority</th>
+                <th className="px-2 py-2 font-semibold">Owner</th>
+                <th className="px-2 py-2 font-semibold">Status</th>
+                <th className="px-2 py-2 font-semibold">Updated</th>
+                <th className="px-2 py-2 font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((row) => (
+                <tr
+                  key={row.step}
+                  className="border-b border-admin-border-subtle text-admin-assessment-text last:border-0"
+                >
+                  <td className="px-2 py-3 font-semibold text-admin-gold-deep">
+                    {row.step}
+                  </td>
+                  <td className="px-2 py-3">{row.question}</td>
+                  <td className="px-2 py-3 text-admin-muted">{row.focus}</td>
+                  <td className="px-2 py-3">{row.priority}</td>
+                  <td className="px-2 py-3">{row.ownerName ?? "—"}</td>
+                  <td className="px-2 py-3 font-medium text-admin-gold-deep">
+                    {row.status}
+                  </td>
+                  <td className="px-2 py-3 text-admin-muted">
+                    {formatDate(row.updatedAt)}
+                  </td>
+                  <td className="px-2 py-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpanded(expanded === row.step ? null : row.step)
+                      }
+                      className="cursor-pointer text-[12px] font-semibold text-admin-info hover:underline"
+                    >
+                      {expanded === row.step ? "Hide" : "More actions"}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {expanded ? (
+        <p className="mt-3 rounded-lg bg-admin-soft/50 px-4 py-3 text-[13px] text-admin-muted">
+          {(() => {
+            const row = rows.find((item) => item.step === expanded);
+            return row
+              ? `${row.step} · ${row.question} — owner ${row.ownerName ?? "not assigned"}, status ${row.status}.`
+              : "";
+          })()}
+        </p>
+      ) : null}
+    </DashboardCard>
+  );
+}
+
 export function ClientDashboard({
   name,
   email,
@@ -406,18 +454,39 @@ export function ClientDashboard({
       breadcrumb="Client Dashboard"
     >
       <div className="pt-6">
-        <section>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-gold-deep uppercase">
-            North Point Sales Group
-          </p>
-          <h1 className="mt-2 font-sans text-[26px] leading-tight font-bold tracking-[-0.03em] text-admin-navy sm:text-[32px]">
-            Welcome, {firstName}
-          </h1>
-          <p className="mt-1 text-[13px] text-admin-muted">
-            Review your Sales Alignment results and track how your scores change
-            over time.
-          </p>
-        </section>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <section>
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-gold-deep uppercase">
+              North Point Sales Group
+            </p>
+            <h1 className="mt-2 font-sans text-[26px] leading-tight font-bold tracking-[-0.03em] text-admin-navy sm:text-[32px]">
+              Welcome, {firstName}
+            </h1>
+            {(data?.engagement.companyName ?? data?.companyName) ? (
+              <p className="mt-1 text-[15px] font-semibold text-admin-navy">
+                {data?.engagement.companyName ?? data?.companyName}
+              </p>
+            ) : null}
+            {data?.engagement.startDate && data.engagement.endDate ? (
+              <p className="mt-1 text-[13px] text-admin-muted">
+                {formatDate(data.engagement.startDate)} –{" "}
+                {formatDate(data.engagement.endDate)}
+              </p>
+            ) : null}
+            <p className="mt-1 text-[13px] text-admin-muted">
+              Review your Sales Alignment results and track how your scores
+              change over time.
+            </p>
+          </section>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-admin-border-strong bg-admin-surface px-4 text-[12px] font-semibold text-admin-assessment-text hover:bg-admin-soft"
+          >
+            <Printer className="size-4" />
+            Print Report
+          </button>
+        </div>
 
         {loadError ? (
           <div className="mt-5">
@@ -425,7 +494,16 @@ export function ClientDashboard({
           </div>
         ) : null}
 
-        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <section id="sales-alignment-results" className="mt-7 scroll-mt-6">
+          <h2 className="font-sans text-[18px] font-bold text-admin-navy">
+            Sales Alignment Assessment Results
+          </h2>
+          <p className="mt-1 text-[13px] text-admin-muted">
+            Your latest score and previous completed assessments.
+          </p>
+        </section>
+
+        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
           <section className="flex flex-col justify-between rounded-2xl bg-admin-sidebar p-6 text-admin-sidebar-text shadow-admin-card">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-gold uppercase">
               Latest Sales Alignment Score
@@ -566,6 +644,21 @@ export function ClientDashboard({
 
         {data ? (
           <div className="mt-6 space-y-6">
+            <SalesAreaLinks clientId={data.clientId} areas={data.salesAreas} />
+
+            <EngagementSummaryCards
+              data={data}
+              groups={groupLatestKpis(data.kpis)}
+            />
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <EngagementTimeline engagement={data.engagement} />
+            </div>
+
+            <div id="implementation-table" className="scroll-mt-6">
+              <AssessmentImplementationTable rows={data.engagement.steps} />
+            </div>
+
             <DashboardCard
               title="Performance baselines"
               description="The starting measurements for your engagement."

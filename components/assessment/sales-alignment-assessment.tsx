@@ -9,7 +9,9 @@ import { siteConfig } from "@/config/site";
 import {
   SALES_ALIGNMENT_ASSESSMENT,
   claimAssessmentResult,
+  submitOnBehalfAssessmentResult,
   type SalesAlignmentResultPayload,
+  type SubmitAssessmentResultInput,
 } from "@/lib/assessment-results-api";
 import type {
   PublishedAssessment,
@@ -19,13 +21,16 @@ import type {
 
 const staticAssessmentConfig = siteConfig.salesAlignmentAssessment;
 
+export type SalesAlignmentAssessmentMode =
+  "interactive" | "preview" | "on-behalf";
+
 export interface SalesAlignmentAssessmentProps {
   assessmentData?: PublishedAssessment | null;
   /**
-   * Reps may preview the client-facing assessment, but cannot complete it here.
-   * Completion for a client requires an admin-issued Zoom on-behalf link.
+   * Reps may preview only. Master Admin and assigned Implementation
+   * Specialists complete the assessment on a prospect's/client's behalf.
    */
-  mode?: "interactive" | "preview";
+  mode?: SalesAlignmentAssessmentMode;
 }
 
 type FlattenedQuestion = PublishedQuestion & {
@@ -94,9 +99,10 @@ function DataDrivenAssessmentView({
   mode = "interactive",
 }: {
   assessment: PublishedAssessment;
-  mode?: "interactive" | "preview";
+  mode?: SalesAlignmentAssessmentMode;
 }) {
   const isPreview = mode === "preview";
+  const isOnBehalf = mode === "on-behalf";
   const sections = assessment.document.sections;
   const settings = assessment.document.settings;
   const resultText = assessment.document.resultText;
@@ -123,6 +129,8 @@ function DataDrivenAssessmentView({
   const [showResults, setShowResults] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -307,8 +315,18 @@ function DataDrivenAssessmentView({
       return;
     }
 
-    if (!firstName.trim() || !email.trim() || password.trim().length < 8) {
-      setDetailsError(staticAssessmentConfig.nextStep.missingDetails);
+    const missingIdentity = isOnBehalf
+      ? !firstName.trim() ||
+        !lastName.trim() ||
+        !companyName.trim() ||
+        !email.trim()
+      : !firstName.trim() || !email.trim() || password.trim().length < 8;
+    if (missingIdentity) {
+      setDetailsError(
+        isOnBehalf
+          ? "First name, last name, company name and email are required."
+          : staticAssessmentConfig.nextStep.missingDetails,
+      );
       document
         .getElementById("assessment-lead-capture")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -329,17 +347,26 @@ function DataDrivenAssessmentView({
       for (const [questionId, score] of Object.entries(scores)) {
         answers[questionId] = score;
       }
-      const claimed = await claimAssessmentResult({
+      const submission: SubmitAssessmentResultInput = {
         assessment: SALES_ALIGNMENT_ASSESSMENT,
         firstName: firstName.trim(),
         email: email.trim(),
-        password: password.trim(),
         overallScore: results.overallScore,
         maxScore: 100,
         answers,
         result: payload,
-      });
-      router.replace(`/dashboard/results/${encodeURIComponent(claimed.id)}`);
+      };
+      const saved = isOnBehalf
+        ? await submitOnBehalfAssessmentResult({
+            ...submission,
+            lastName: lastName.trim(),
+            companyName: companyName.trim(),
+          })
+        : await claimAssessmentResult({
+            ...submission,
+            password: password.trim(),
+          });
+      router.replace(`/dashboard/results/${encodeURIComponent(saved.id)}`);
     } catch (cause) {
       setDetailsError(
         cause instanceof Error && cause.message
@@ -356,6 +383,8 @@ function DataDrivenAssessmentView({
     setShowResults(false);
     setHighlightedId(null);
     setFirstName("");
+    setLastName("");
+    setCompanyName("");
     setEmail("");
     setPassword("");
     setSubmitting(false);
@@ -549,13 +578,19 @@ function DataDrivenAssessmentView({
               className="mt-6 scroll-mt-32 border-t border-[#E8E4DC] pt-8"
             >
               <p className="font-body text-[11px] font-bold tracking-[0.16em] text-[#8A8F98] uppercase">
-                {staticAssessmentConfig.nextStep.eyebrow}
+                {isOnBehalf
+                  ? "Assessment for a prospect or client"
+                  : staticAssessmentConfig.nextStep.eyebrow}
               </p>
               <h2 className="mt-2 max-w-[720px] font-body text-[22px] font-bold text-[#001528] sm:text-[26px]">
-                {staticAssessmentConfig.nextStep.title}
+                {isOnBehalf
+                  ? "Prospect / client details"
+                  : staticAssessmentConfig.nextStep.title}
               </h2>
               <p className="mt-2 max-w-[720px] font-body text-[14px] leading-relaxed text-[#5C5F66]">
-                {staticAssessmentConfig.nextStep.subtitle}
+                {isOnBehalf
+                  ? "Complete the assessment on their behalf. These details are saved with the results."
+                  : staticAssessmentConfig.nextStep.subtitle}
               </p>
 
               {!isComplete ? (
@@ -566,7 +601,9 @@ function DataDrivenAssessmentView({
                 </p>
               ) : null}
 
-              <div className="mt-5 grid max-w-[960px] grid-cols-1 gap-3 sm:grid-cols-3">
+              <div
+                className={`mt-5 grid max-w-[960px] grid-cols-1 gap-3 ${isOnBehalf ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}
+              >
                 <div>
                   <label
                     htmlFor="assessment-first-name"
@@ -587,6 +624,50 @@ function DataDrivenAssessmentView({
                     className="w-full rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 font-body text-[14px] text-[#001528] outline-none transition-colors placeholder:text-[#8A8F98] focus:border-[#b17411] focus:ring-2 focus:ring-[#b17411]/20 disabled:opacity-60"
                   />
                 </div>
+                {isOnBehalf ? (
+                  <>
+                    <div>
+                      <label
+                        htmlFor="assessment-last-name"
+                        className="mb-1 block font-body text-[12px] font-bold tracking-[0.04em] text-[#001528] uppercase"
+                      >
+                        Last name
+                      </label>
+                      <input
+                        id="assessment-last-name"
+                        type="text"
+                        autoComplete="family-name"
+                        value={lastName}
+                        disabled={submitting}
+                        onChange={(e) => {
+                          setLastName(e.target.value);
+                          setDetailsError(null);
+                        }}
+                        className="w-full rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 font-body text-[14px] text-[#001528] outline-none transition-colors placeholder:text-[#8A8F98] focus:border-[#b17411] focus:ring-2 focus:ring-[#b17411]/20 disabled:opacity-60"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="assessment-company-name"
+                        className="mb-1 block font-body text-[12px] font-bold tracking-[0.04em] text-[#001528] uppercase"
+                      >
+                        Company name
+                      </label>
+                      <input
+                        id="assessment-company-name"
+                        type="text"
+                        autoComplete="organization"
+                        value={companyName}
+                        disabled={submitting}
+                        onChange={(e) => {
+                          setCompanyName(e.target.value);
+                          setDetailsError(null);
+                        }}
+                        className="w-full rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 font-body text-[14px] text-[#001528] outline-none transition-colors placeholder:text-[#8A8F98] focus:border-[#b17411] focus:ring-2 focus:ring-[#b17411]/20 disabled:opacity-60"
+                      />
+                    </div>
+                  </>
+                ) : null}
                 <div>
                   <label
                     htmlFor="assessment-email"
@@ -607,27 +688,29 @@ function DataDrivenAssessmentView({
                     className="w-full rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 font-body text-[14px] text-[#001528] outline-none transition-colors placeholder:text-[#8A8F98] focus:border-[#b17411] focus:ring-2 focus:ring-[#b17411]/20 disabled:opacity-60"
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="assessment-temp-password"
-                    className="mb-1 block font-body text-[12px] font-bold tracking-[0.04em] text-[#001528] uppercase"
-                  >
-                    {staticAssessmentConfig.nextStep.passwordLabel}
-                  </label>
-                  <input
-                    id="assessment-temp-password"
-                    type="text"
-                    autoComplete="new-password"
-                    spellCheck={false}
-                    value={password}
-                    disabled={submitting}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setDetailsError(null);
-                    }}
-                    className="w-full rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 font-body text-[14px] text-[#001528] outline-none transition-colors placeholder:text-[#8A8F98] focus:border-[#b17411] focus:ring-2 focus:ring-[#b17411]/20 disabled:opacity-60"
-                  />
-                </div>
+                {!isOnBehalf ? (
+                  <div>
+                    <label
+                      htmlFor="assessment-temp-password"
+                      className="mb-1 block font-body text-[12px] font-bold tracking-[0.04em] text-[#001528] uppercase"
+                    >
+                      {staticAssessmentConfig.nextStep.passwordLabel}
+                    </label>
+                    <input
+                      id="assessment-temp-password"
+                      type="text"
+                      autoComplete="new-password"
+                      spellCheck={false}
+                      value={password}
+                      disabled={submitting}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setDetailsError(null);
+                      }}
+                      className="w-full rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 font-body text-[14px] text-[#001528] outline-none transition-colors placeholder:text-[#8A8F98] focus:border-[#b17411] focus:ring-2 focus:ring-[#b17411]/20 disabled:opacity-60"
+                    />
+                  </div>
+                ) : null}
               </div>
 
               {detailsError ? (
@@ -650,13 +733,17 @@ function DataDrivenAssessmentView({
                     </>
                   ) : (
                     <>
-                      {staticAssessmentConfig.nextStep.button}
+                      {isOnBehalf
+                        ? "Submit Assessment"
+                        : staticAssessmentConfig.nextStep.button}
                       <ArrowUpRight className="size-4" aria-hidden />
                     </>
                   )}
                 </button>
                 <p className="mt-2 font-body text-[12px] text-[#8A8F98]">
-                  {staticAssessmentConfig.nextStep.note}
+                  {isOnBehalf
+                    ? "The assessment results will open for review after submission."
+                    : staticAssessmentConfig.nextStep.note}
                 </p>
               </div>
             </div>

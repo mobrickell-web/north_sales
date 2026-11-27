@@ -25,6 +25,7 @@ const LOGIN_PATH = "/login";
 
 export function AdminDashboardShell({
   page = "overview",
+  initialClientId,
 }: {
   page?:
     | "overview"
@@ -33,6 +34,7 @@ export function AdminDashboardShell({
     | "crm"
     | "engagement"
     | "assessment-results";
+  initialClientId?: string;
 }) {
   const router = useRouter();
 
@@ -153,6 +155,7 @@ export function AdminDashboardShell({
       ) : (
         <AdminOverviewContent
           adminName={admin?.name}
+          initialClientId={initialClientId}
           onMenuClick={() => setMobileSidebarOpen(true)}
         />
       )}

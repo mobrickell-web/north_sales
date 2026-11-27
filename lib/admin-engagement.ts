@@ -1,3 +1,4 @@
+import type { SalesAreaId } from "@/config/sales-areas";
 import {
   AdminApiError,
   adminFetch,
@@ -16,6 +17,7 @@ export type AdminBaseline = {
   unit: string | null;
   measuredAt: string;
   source: string | null;
+  area: SalesAreaId | null;
 };
 
 export type AdminImprovement = {
@@ -28,6 +30,7 @@ export type AdminImprovement = {
   status: "AGREED" | "IN_PROGRESS" | "DONE";
   targetDate: string | null;
   agreedAt: string | null;
+  area: SalesAreaId | null;
 };
 
 export type AdminKpi = {
@@ -37,6 +40,7 @@ export type AdminKpi = {
   value: number;
   measuredAt: string;
   target: number | null;
+  area: SalesAreaId | null;
 };
 
 export type AdminMilestone = {
@@ -48,6 +52,7 @@ export type AdminMilestone = {
   ownerName: string | null;
   ownerSide: string | null;
   status: "PLANNED" | "IN_PROGRESS" | "COMPLETED";
+  area: SalesAreaId | null;
 };
 
 export type AdminReport = {
@@ -114,6 +119,7 @@ export const createBaseline = (
     unit?: string;
     measuredAt: string;
     source?: string;
+    area?: SalesAreaId;
   },
 ) =>
   adminFetch<AdminBaseline>(clientPath(clientId, "/baselines"), {
@@ -131,6 +137,7 @@ export const updateBaseline = (
     unit: string;
     measuredAt: string;
     source: string;
+    area: SalesAreaId;
   }>,
 ) =>
   adminFetch<AdminBaseline>(clientPath(clientId, `/baselines/${id}`), {
@@ -158,6 +165,7 @@ export const createImprovement = (
     status?: "AGREED" | "IN_PROGRESS" | "DONE";
     targetDate?: string;
     agreedAt?: string;
+    area?: SalesAreaId;
   },
 ) =>
   adminFetch<AdminImprovement>(clientPath(clientId, "/improvements"), {
@@ -176,6 +184,7 @@ export const updateImprovement = (
     status: "AGREED" | "IN_PROGRESS" | "DONE";
     targetDate: string;
     agreedAt: string;
+    area: SalesAreaId;
   }>,
 ) =>
   adminFetch<AdminImprovement>(clientPath(clientId, `/improvements/${id}`), {
@@ -200,6 +209,7 @@ export const createKpi = (
     value: number;
     target?: number;
     measuredAt: string;
+    area?: SalesAreaId;
   },
 ) =>
   adminFetch<AdminKpi>(clientPath(clientId, "/kpis"), {
@@ -215,6 +225,7 @@ export const updateKpi = (
     value: number;
     target: number;
     measuredAt: string;
+    area: SalesAreaId;
   }>,
 ) =>
   adminFetch<AdminKpi>(clientPath(clientId, `/kpis/${id}`), {
@@ -241,6 +252,7 @@ export const createMilestone = (
     ownerName?: string;
     ownerSide?: string;
     status?: "PLANNED" | "IN_PROGRESS" | "COMPLETED";
+    area?: SalesAreaId;
   },
 ) =>
   adminFetch<AdminMilestone>(clientPath(clientId, "/milestones"), {
@@ -258,6 +270,7 @@ export const updateMilestone = (
     ownerName: string;
     ownerSide: string;
     status: "PLANNED" | "IN_PROGRESS" | "COMPLETED";
+    area: SalesAreaId;
   }>,
 ) =>
   adminFetch<AdminMilestone>(clientPath(clientId, `/milestones/${id}`), {

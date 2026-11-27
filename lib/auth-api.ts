@@ -36,8 +36,8 @@ export const STAFF_POSITION_LABELS: Record<StaffPosition, string> = {
     "Executive Account Development Specialist",
   IMPLEMENTATION_SPECIALIST: "Sales Performance Implementation Specialist",
   FRACTIONAL_VP: "Fractional VP of Sales",
-  REGIONAL_SALES_MANAGER: "Regional Sales Manager",
-  OFFICE_MANAGER: "Office Manager",
+  REGIONAL_SALES_MANAGER: "Regional Operations Manager",
+  OFFICE_MANAGER: "Office Admin",
 };
 
 /** Blocked when Master Admin creates client / staff accounts. */
@@ -84,6 +84,7 @@ export type ClientAccessRequest = {
     email: string;
     emailVerifiedAt: string | null;
     isActive: boolean;
+    isProspect?: boolean;
     createdAt: string;
     /** Admin-set password for credential handoff (Master Admin list only). */
     adminSetPassword?: string | null;
@@ -375,6 +376,13 @@ export function deactivateClientAccess(id: string, reason: string) {
 export function restoreClientAccess(id: string) {
   return adminFetch<{ isActive: true }>(
     `/api/v1/auth/admin/clients/${encodeURIComponent(id)}/access/restore`,
+    { method: "POST" },
+  );
+}
+
+export function convertProspectToClient(id: string) {
+  return adminFetch<{ isProspect: false }>(
+    `/api/v1/auth/admin/clients/${encodeURIComponent(id)}/convert-to-client`,
     { method: "POST" },
   );
 }

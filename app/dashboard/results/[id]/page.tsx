@@ -30,6 +30,8 @@ type LoadedResult =
         overallScore: number;
         maxScore: number;
         createdAt: string;
+        emailSentAt?: string | null;
+        emailError?: string | null;
       };
       payload: NonNullable<ReturnType<typeof parseSalesAlignmentResult>>;
     }
@@ -61,6 +63,8 @@ async function loadLegacyResult(id: string): Promise<LoadedResult> {
         overallScore: result.overallScore,
         maxScore: result.maxScore,
         createdAt: result.createdAt,
+        emailSentAt: result.emailSentAt,
+        emailError: result.emailError,
       },
       payload,
     };

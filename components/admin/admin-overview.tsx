@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   Check,
@@ -21,17 +22,81 @@ import {
   RotateCcw,
   TrendingUp,
 } from "lucide-react";
+import { AdminDropdown } from "@/components/admin/admin-dropdown";
+import { SalesAreaLinks } from "@/components/client/sales-area-links";
 import { AdminTopbar } from "@/components/shared/admin-topbar";
 import { cn } from "@/lib/utils";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   adminOverviewConfig,
+  type AdminFinding,
   type AdminFindingStatus,
 } from "@/config/admin-overview";
+import type { ClientEngagementStep } from "@/lib/client-dashboard";
+import {
+  getClientEngagement,
+  listManageableClients,
+  type ManageableClient,
+} from "@/lib/engagement-manager";
 
 const overviewFindings = adminOverviewConfig.findings;
 const overviewFindingRows = overviewFindings.rows;
 const allFindingsStatus = overviewFindings.allStatusesValue;
+
+function toDateInput(value: string | null | undefined) {
+  return value ? value.slice(0, 10) : "";
+}
+
+function formatDateLong(value: string | null | undefined) {
+  if (!value) return "—";
+  const date = new Date(value.includes("T") ? value : `${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+function toFinding(row: ClientEngagementStep): AdminFinding {
+  return {
+    step: row.step,
+    question: row.question,
+    focus: row.focus,
+    priority: row.priority,
+    owner: row.ownerName || "—",
+    status: row.status,
+    updated: toDateInput(row.updatedAt) || "—",
+  };
+}
+
+function buildTimelineWeeks(
+  durationDays: number | null,
+  currentDay: number | null,
+) {
+  const days = durationDays && durationDays > 0 ? durationDays : 60;
+  const count = Math.max(4, Math.ceil(days / 7));
+  const currentIndex =
+    currentDay && currentDay > 0
+      ? Math.min(count - 1, Math.floor(((currentDay - 1) / days) * count))
+      : -1;
+  return Array.from({ length: count }, (_, index) => ({
+    label: `Wk ${index + 1}`,
+    height: Math.round(22 + (index / Math.max(1, count - 1)) * 170),
+    current: index === currentIndex,
+  }));
+}
+
+function timelineScale(durationDays: number | null) {
+  const days = durationDays && durationDays > 0 ? durationDays : 60;
+  return [
+    days,
+    Math.round(days * 0.75),
+    Math.round(days * 0.5),
+    Math.round(days * 0.25),
+    0,
+  ].map((value) => String(value));
+}
 
 function formatDateRange(start: string, end: string) {
   const formatter = new Intl.DateTimeFormat("en-US", {
@@ -119,11 +184,14 @@ function StatCard({
 
 export function AdminOverviewContent({
   adminName,
+  initialClientId,
   onMenuClick,
 }: {
   adminName?: string;
+  initialClientId?: string;
   onMenuClick: () => void;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query);
   const [statusFilter, setStatusFilter] = useState<string>(allFindingsStatus);
@@ -145,16 +213,150 @@ export function AdminOverviewContent({
     width: 160,
     maxHeight: 240,
   });
+  const [clients, setClients] = useState<ManageableClient[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState(
+    initialClientId ?? "",
+  );
+  const [engagement, setEngagement] = useState<Awaited<
+    ReturnType<typeof getClientEngagement>
+  > | null>(null);
   const { client, sampleNotice, metrics, implementation } = adminOverviewConfig;
   const findings = overviewFindings;
-  const currentWeekIndex = implementation.weeks.findIndex(
-    (week) => week.current,
-  );
   const dateRangeLabel = formatDateRange(dateRange.start, dateRange.end);
+  const manageEngagementHref = selectedClientId
+    ? `/engagement/manage?client=${encodeURIComponent(selectedClientId)}`
+    : "/engagement/manage";
+
+  useEffect(() => {
+    let active = true;
+    listManageableClients()
+      .then((rows) => {
+        if (!active) return;
+        setClients(rows);
+        const requested = initialClientId
+          ? rows.find((row) => row.id === initialClientId)
+          : undefined;
+        const target =
+          requested ?? rows.find((row) => row.configured) ?? rows[0];
+        setSelectedClientId(target?.id ?? "");
+        if (!target) setEngagement(null);
+      })
+      .catch(() => {
+        // Keep the existing sample view if the client list is unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialClientId]);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedClientId) {
+      return;
+    }
+
+    getClientEngagement(selectedClientId)
+      .then((detail) => {
+        if (!active) return;
+        setEngagement(detail);
+        const nextRange = {
+          start:
+            toDateInput(detail.view.startDate) ||
+            adminOverviewConfig.client.dateRangeStart,
+          end:
+            toDateInput(detail.view.endDate) ||
+            adminOverviewConfig.client.dateRangeEnd,
+        };
+        setDateRange(nextRange);
+        setDraftDateRange(nextRange);
+      })
+      .catch(() => {
+        if (!active) return;
+        // Keep the existing sample view if saved engagement data is unavailable.
+        setEngagement(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedClientId]);
+
+  const handleClientChange = (clientId: string) => {
+    setEngagement(null);
+    setSelectedClientId(clientId);
+    router.replace(
+      clientId
+        ? `/dashboard?client=${encodeURIComponent(clientId)}`
+        : "/dashboard",
+    );
+  };
+
+  const view = engagement?.view;
+  const configured = Boolean(view?.configured);
+  const findingRows = configured
+    ? (view?.steps ?? []).map(toFinding)
+    : overviewFindingRows;
+  const timelineWeeks = configured
+    ? buildTimelineWeeks(view?.durationDays ?? null, view?.currentDay ?? null)
+    : implementation.weeks;
+  const currentWeekIndex = timelineWeeks.findIndex((week) => week.current);
+  const scale = configured
+    ? timelineScale(view?.durationDays ?? null)
+    : implementation.chartScale;
+  const displayClientName =
+    (configured ? view?.companyName : null) ||
+    engagement?.clientName ||
+    client.name;
+  const kpisValue = configured
+    ? `${engagement?.kpisImproving ?? 0} / ${engagement?.kpiTracked ?? 0}`
+    : metrics.kpis.value;
+  const kpisCaption = configured
+    ? engagement?.kpiTracked
+      ? `${engagement.kpisImproving} of ${engagement.kpiTracked} trending up`
+      : "No KPI measurements recorded"
+    : metrics.kpis.caption;
+  const targetsValue = configured
+    ? `${engagement?.targetsReached ?? 0} / ${engagement?.kpiTargets ?? 0}`
+    : metrics.targets.value;
+  const targetsDay = configured
+    ? `Day ${view?.currentDay ?? "—"}`
+    : metrics.targets.day;
+  const targetsCaption = configured
+    ? `of ${view?.durationLabel ?? "—"}`
+    : metrics.targets.caption;
+  const actionsValue = configured
+    ? String(engagement?.openActions ?? 0)
+    : metrics.actions.value;
+  const reviewStatus = configured
+    ? view?.reviewStatus || "No progress review recorded"
+    : implementation.status;
+  const currentDayLabel = configured
+    ? `Day ${view?.currentDay ?? "—"}`
+    : implementation.currentDay;
+  const durationLabel = configured
+    ? `of ${view?.durationLabel ?? "—"}`
+    : implementation.duration;
+  const elapsedLabel = configured
+    ? `${view?.elapsedPercent ?? 0}%`
+    : implementation.progressPercent;
+  const durationDescription = configured
+    ? "of engagement period elapsed"
+    : implementation.progressDescription;
+  const timelineDescription = configured
+    ? "Agreed scope, clear responsibilities, regular performance reviews."
+    : implementation.description;
+  const weekLabel = configured
+    ? `Day ${view?.currentDay ?? "—"}`
+    : implementation.currentWeekLabel;
+  const startedLabel = configured
+    ? `Started ${formatDateLong(view?.startDate)}`
+    : implementation.startedLabel;
+  const endsLabel = configured
+    ? `Through ${formatDateLong(view?.endDate)}`
+    : implementation.endsLabel;
 
   const filteredFindings = useMemo(() => {
     const normalizedQuery = debouncedQuery.trim().toLowerCase();
-    return overviewFindingRows.filter((finding) => {
+    return findingRows.filter((finding) => {
       const matchesStatus =
         statusFilter === allFindingsStatus || finding.status === statusFilter;
       const matchesQuery =
@@ -164,7 +366,7 @@ export function AdminOverviewContent({
           .includes(normalizedQuery);
       return matchesStatus && matchesQuery;
     });
-  }, [debouncedQuery, statusFilter]);
+  }, [debouncedQuery, findingRows, statusFilter]);
 
   useEffect(() => {
     if (!dateRangeOpen) {
@@ -261,12 +463,34 @@ export function AdminOverviewContent({
 
       <div className="mx-auto w-full min-w-0 max-w-[1500px]">
         <section className="flex flex-col justify-between gap-4 py-4 lg:flex-row lg:items-end">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.12em] text-admin-muted uppercase">
+          <div className="w-full max-w-[520px]">
+            <div className="grid w-full gap-1.5 text-[11px] font-medium text-admin-text">
+              <span>Client</span>
+              <AdminDropdown
+                value={selectedClientId}
+                onChange={handleClientChange}
+                placeholder={
+                  clients.length ? "Select a client" : "No clients available"
+                }
+                options={[
+                  { value: "", label: "Select a client" },
+                  ...clients.map((row) => ({
+                    value: row.id,
+                    label: `${row.companyName || row.name} · ${row.email}${
+                      row.configured ? " (configured)" : ""
+                    }`,
+                  })),
+                ]}
+                ariaLabel="Client"
+                size="sm"
+                disabled={clients.length === 0}
+              />
+            </div>
+            <p className="mt-3 text-[10px] font-bold tracking-[0.12em] text-admin-muted uppercase">
               {client.eyebrow}
             </p>
             <h1 className="mt-1 font-sans text-[22px] leading-tight font-bold tracking-[-0.03em] text-admin-navy sm:text-[26px]">
-              {client.name}
+              {displayClientName}
             </h1>
             <p className="mt-1 text-[12px] text-admin-muted">
               {client.description}
@@ -369,13 +593,13 @@ export function AdminOverviewContent({
               <Printer className="size-3.5" />
               {client.printReport}
             </button>
-            <button
-              type="button"
+            <Link
+              href={manageEngagementHref}
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-admin-navy px-3 text-[11px] font-semibold text-admin-surface hover:bg-admin-navy-hover"
             >
               <Sparkles className="size-3.5" />
               {client.manageEngagement}
-            </button>
+            </Link>
             <button
               type="button"
               aria-label={client.moreActionsLabel}
@@ -386,13 +610,15 @@ export function AdminOverviewContent({
           </div>
         </section>
 
-        <div className="mb-3 flex flex-col gap-1 rounded-lg border border-admin-warning-border bg-admin-warning-bg px-3 py-2 text-[11px] text-admin-warning-text sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold">{sampleNotice.message}</p>
-            <p>{sampleNotice.action}</p>
+        {!configured ? (
+          <div className="mb-3 flex flex-col gap-1 rounded-lg border border-admin-warning-border bg-admin-warning-bg px-3 py-2 text-[11px] text-admin-warning-text sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">{sampleNotice.message}</p>
+              <p>{sampleNotice.action}</p>
+            </div>
+            <CircleHelp className="hidden size-4 sm:block" />
           </div>
-          <CircleHelp className="hidden size-4 sm:block" />
-        </div>
+        ) : null}
 
         <div className="grid gap-3 md:grid-cols-3">
           <StatCard
@@ -401,10 +627,10 @@ export function AdminOverviewContent({
           >
             <div>
               <p className="text-[23px] leading-none font-bold text-admin-navy">
-                {metrics.kpis.value}
+                {kpisValue}
               </p>
               <p className="mt-1 text-[10px] text-admin-success">
-                {metrics.kpis.caption}
+                {kpisCaption}
               </p>
             </div>
             <svg
@@ -426,13 +652,11 @@ export function AdminOverviewContent({
           >
             <div>
               <p className="text-[23px] leading-none font-bold text-admin-navy">
-                {metrics.targets.value}
+                {targetsValue}
               </p>
               <p className="mt-1 text-[10px] text-admin-progress">
-                {metrics.targets.day}{" "}
-                <span className="text-admin-muted">
-                  {metrics.targets.caption}
-                </span>
+                {targetsDay}{" "}
+                <span className="text-admin-muted">{targetsCaption}</span>
               </p>
             </div>
             <div className="h-1 w-14 rounded-full bg-admin-chart-bar" />
@@ -443,7 +667,7 @@ export function AdminOverviewContent({
           >
             <div>
               <p className="text-[23px] leading-none font-bold text-admin-navy">
-                {metrics.actions.value}
+                {actionsValue}
               </p>
               <a
                 href="#assessment-implementation"
@@ -460,6 +684,10 @@ export function AdminOverviewContent({
           </StatCard>
         </div>
 
+        <div className="mt-3">
+          <SalesAreaLinks clientId={selectedClientId || undefined} />
+        </div>
+
         <section className="mt-3 w-full min-w-0 rounded-2xl border border-admin-border bg-admin-soft p-1.5">
           <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 px-2 pb-1">
             <h2 className="flex items-center gap-2 text-[12px] font-medium text-admin-text">
@@ -468,28 +696,28 @@ export function AdminOverviewContent({
             </h2>
             <span className="inline-flex items-center gap-1 rounded-full border border-admin-success-border bg-admin-surface px-2 py-1 text-[10px] font-medium text-admin-success">
               <span className="size-1.5 rounded-full bg-admin-success" />
-              {implementation.status}
+              {reviewStatus}
             </span>
           </div>
           <div className="rounded-xl border border-admin-border-subtle bg-admin-surface p-3 sm:p-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <p className="text-[21px] leading-none font-bold text-admin-navy">
-                {implementation.currentDay}
+                {currentDayLabel}
               </p>
               <p className="text-[10px] text-admin-muted">
-                {implementation.duration}{" "}
+                {durationLabel}{" "}
                 <span className="font-semibold text-admin-success">
-                  {implementation.progressPercent}
+                  {elapsedLabel}
                 </span>{" "}
-                {implementation.progressDescription}
+                {durationDescription}
               </p>
               <p className="ml-auto hidden text-[10px] text-admin-muted lg:block">
-                {implementation.description}
+                {timelineDescription}
               </p>
             </div>
             <div className="relative mt-3 flex h-[230px] items-end gap-1.5 border-b border-admin-border-subtle px-2 pr-7 sm:gap-3 sm:px-3 sm:pr-8">
               <div className="pointer-events-none absolute inset-x-0 top-[44%] border-t border-dashed border-admin-grid" />
-              {implementation.weeks.map((week, index) => (
+              {timelineWeeks.map((week, index) => (
                 <div
                   key={week.label}
                   className={cn(
@@ -499,7 +727,7 @@ export function AdminOverviewContent({
                 >
                   {week.current ? (
                     <span className="absolute bottom-[calc(100%+7px)] z-30 whitespace-nowrap rounded bg-admin-navy px-2 py-1 text-[9px] font-semibold text-admin-surface">
-                      {implementation.currentWeekLabel}
+                      {weekLabel}
                     </span>
                   ) : null}
                   <div
@@ -524,13 +752,13 @@ export function AdminOverviewContent({
                 </div>
               ))}
               <div className="absolute top-0 right-0 flex h-full flex-col justify-between py-1 text-[9px] text-admin-subtle">
-                {implementation.chartScale.map((value) => (
+                {scale.map((value) => (
                   <span key={value}>{value}</span>
                 ))}
               </div>
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[9px] text-admin-muted">
-              <span>{implementation.startedLabel}</span>
+              <span>{startedLabel}</span>
               <span className="flex items-center gap-3">
                 {implementation.legend.map((item, index) => (
                   <span
@@ -541,7 +769,7 @@ export function AdminOverviewContent({
                   </span>
                 ))}
               </span>
-              <span>{implementation.endsLabel}</span>
+              <span>{endsLabel}</span>
             </div>
           </div>
         </section>

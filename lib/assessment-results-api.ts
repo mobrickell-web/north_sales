@@ -63,6 +63,9 @@ export type AssessmentResultSummary = {
 export type AssessmentResultDetail = AssessmentResultSummary & {
   answers: Record<string, number>;
   result: unknown;
+  emailSentAt?: string | null;
+  emailError?: string | null;
+  emailIncludesCredentials?: boolean;
 };
 
 export type SubmitAssessmentResultInput = {
@@ -79,12 +82,28 @@ export type ClaimAssessmentResultInput = SubmitAssessmentResultInput & {
   password: string;
 };
 
+/** Staff-completed assessment for a prospect/client (no account credentials). */
+export type SubmitOnBehalfAssessmentInput = SubmitAssessmentResultInput & {
+  lastName: string;
+  companyName: string;
+};
+
 export type ClaimAssessmentResultResponse = AdminSession & {
   id: string;
 };
 
 export function submitAssessmentResult(input: SubmitAssessmentResultInput) {
   return adminFetch<{ id: string }>("/api/v1/assessment-results", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Master Admin / assigned Implementation Specialist completes the assessment. */
+export function submitOnBehalfAssessmentResult(
+  input: SubmitOnBehalfAssessmentInput,
+) {
+  return adminFetch<{ id: string }>("/api/v1/assessment-results/on-behalf", {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -119,6 +138,14 @@ export function listMyAssessmentResults() {
 export function getAssessmentResult(id: string) {
   return adminFetch<AssessmentResultDetail>(
     `/api/v1/assessment-results/${encodeURIComponent(id)}`,
+  );
+}
+
+/** Resend only the saved results email — never creates an account or assessment. */
+export function resendAssessmentResultsEmail(id: string) {
+  return adminFetch<{ emailSent: boolean; emailError: string | null }>(
+    `/api/v1/assessment-results/${encodeURIComponent(id)}/resend-email`,
+    { method: "POST" },
   );
 }
 

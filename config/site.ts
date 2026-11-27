@@ -1,4 +1,4 @@
-﻿/** Static content: investment tier pop-outs, component KPIs, pillar theme KPIs (Section 4 & 7). */
+/** Static content: investment tier pop-outs, component KPIs, pillar theme KPIs (Section 4 & 7). */
 
 /** Section 7 — investment tier pop-out content (replaces prior copy). */
 
@@ -5868,12 +5868,12 @@ NORTH POINT SALES GROUP may help improve sales productivity by:
       {
         id: "regional-sales-manager",
         number: "4",
-        title: "Regional Sales Manager",
+        title: "Regional Operations Manager",
         income: "Potential Annual Income: $100,000–$175,000+",
         blocks: [
           {
             type: "paragraph",
-            text: "NORTH POINT SALES GROUP is seeking experienced Regional Sales Managers to develop and manage sales activity within an assigned geographic territory.",
+            text: "NORTH POINT SALES GROUP is seeking experienced Regional Operations Managers to develop and manage sales activity within an assigned geographic territory.",
           },
           {
             type: "paragraph",
@@ -5922,7 +5922,7 @@ NORTH POINT SALES GROUP may help improve sales productivity by:
           },
           {
             type: "paragraph",
-            text: "Qualified warm leads are provided to support the regional sales operation. The Regional Sales Manager is responsible for developing those opportunities, building the regional team, and producing results throughout the assigned territory.",
+            text: "Qualified warm leads are provided to support the regional sales operation. The Regional Operations Manager is responsible for developing those opportunities, building the regional team, and producing results throughout the assigned territory.",
           },
           {
             type: "heading",

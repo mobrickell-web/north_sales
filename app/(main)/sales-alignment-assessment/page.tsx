@@ -33,10 +33,18 @@ export default async function SalesAlignmentAssessmentRoute() {
   const account = await getServerAccount();
   const publishedAssessment = await fetchClientFacingAssessment();
 
-  // Public visitors + Super Admin can complete the free assessment.
-  // Sales reps preview only — client completion uses Zoom on-behalf links.
+  // Master Admin completes for anyone; assigned Implementation Specialists
+  // complete for their own prospects/clients. Other reps preview only.
+  const isImplementationSpecialist =
+    account?.role === "SALES_REPRESENTATIVE" &&
+    account.position === "IMPLEMENTATION_SPECIALIST";
+
   const mode =
-    account?.role === "SALES_REPRESENTATIVE" ? "preview" : "interactive";
+    account?.role === "SUPER_ADMIN" || isImplementationSpecialist
+      ? "on-behalf"
+      : account?.role === "SALES_REPRESENTATIVE"
+        ? "preview"
+        : "interactive";
 
   return (
     <SalesAlignmentAssessment

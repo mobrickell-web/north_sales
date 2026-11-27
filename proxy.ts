@@ -24,6 +24,8 @@ const REPRESENTATIVE_PATHS = [
   "/on-behalf",
   // The leads page itself only admits EADS specialists.
   "/leads",
+  // The page guard further restricts this to Implementation Specialists.
+  "/engagement/manage",
 ] as const;
 
 if ((PUBLIC_PATHS as readonly string[]).includes("/dashboard")) {

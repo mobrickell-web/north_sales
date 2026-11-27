@@ -52,11 +52,11 @@ export const authConfig = {
       { value: "FRACTIONAL_VP", label: "Fractional VP of Sales" },
       {
         value: "REGIONAL_SALES_MANAGER",
-        label: "Regional Sales Manager",
+        label: "Regional Operations Manager",
       },
       {
         value: "OFFICE_MANAGER",
-        label: "Office Manager",
+        label: "Office Admin",
       },
       { value: "MASTER_ADMIN", label: "Master Admin" },
     ],

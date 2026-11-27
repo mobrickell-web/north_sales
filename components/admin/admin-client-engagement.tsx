@@ -22,6 +22,12 @@ import {
 } from "@/components/admin/admin-ui";
 import { cn } from "@/lib/utils";
 import {
+  SALES_AREA_OPTIONS,
+  SALES_AREA_OVERRIDE_OPTIONS,
+  salesAreaLabel,
+  type SalesAreaId,
+} from "@/config/sales-areas";
+import {
   createBaseline,
   createImprovement,
   createKpi,
@@ -37,7 +43,9 @@ import {
   listMilestones,
   listReports,
   publishReport,
+  updateBaseline,
   updateImprovement,
+  updateKpi,
   updateMilestone,
   uploadReport,
   type AdminBaseline,
@@ -88,6 +96,40 @@ function formatDate(value: string | null) {
     day: "numeric",
     year: "numeric",
   }).format(date);
+}
+
+/** One optimistic-save path for assigning any record to a sales area. */
+async function patchArea<T extends { id: string; area: SalesAreaId | null }>({
+  rows,
+  row,
+  area,
+  update,
+  onChange,
+  onNotice,
+  onError,
+  message,
+}: {
+  rows: T[];
+  row: T;
+  area: SalesAreaId;
+  update: (id: string, area: SalesAreaId) => Promise<T>;
+  onChange: (rows: T[]) => void;
+  onNotice: (message: string) => void;
+  onError: (message: string) => void;
+  message: string;
+}) {
+  const previous = rows;
+  onChange(rows.map((item) => (item.id === row.id ? { ...item, area } : item)));
+  try {
+    const updated = await update(row.id, area);
+    onChange(previous.map((item) => (item.id === row.id ? updated : item)));
+    onNotice(message);
+  } catch (cause) {
+    onChange(previous);
+    onError(
+      cause instanceof Error ? cause.message : "Could not update sales area.",
+    );
+  }
 }
 
 /** Same portal filter dropdown pattern as /dashboard overview findings. */
@@ -371,6 +413,7 @@ export function AdminClientEngagement() {
           unit: current.row.unit ?? undefined,
           measuredAt: current.row.measuredAt,
           source: current.row.source ?? undefined,
+          area: current.row.area ?? undefined,
         });
         setBaselines((rows) => [created, ...rows]);
       } else if (current.kind === "improvement") {
@@ -382,6 +425,7 @@ export function AdminClientEngagement() {
           status: current.row.status,
           targetDate: current.row.targetDate ?? undefined,
           agreedAt: current.row.agreedAt ?? undefined,
+          area: current.row.area ?? undefined,
         });
         setImprovements((rows) => [created, ...rows]);
       } else if (current.kind === "kpi") {
@@ -390,6 +434,7 @@ export function AdminClientEngagement() {
           value: current.row.value,
           target: current.row.target ?? undefined,
           measuredAt: current.row.measuredAt,
+          area: current.row.area ?? undefined,
         });
         setKpis((rows) => [created, ...rows]);
       } else if (current.kind === "milestone") {
@@ -400,6 +445,7 @@ export function AdminClientEngagement() {
           ownerName: current.row.ownerName ?? undefined,
           ownerSide: current.row.ownerSide ?? undefined,
           status: current.row.status,
+          area: current.row.area ?? undefined,
         });
         setMilestones((rows) => [...rows, created]);
       }
@@ -580,6 +626,7 @@ function BaselinesPanel({
     unit: "",
     measuredAt: "",
     source: "",
+    area: "" as SalesAreaId | "",
   });
 
   const submit = async (event: FormEvent) => {
@@ -594,6 +641,7 @@ function BaselinesPanel({
         unit: form.unit.trim() || undefined,
         measuredAt: toIsoDate(form.measuredAt)!,
         source: form.source.trim() || undefined,
+        area: form.area || undefined,
       });
       onChange([created, ...rows]);
       setForm({
@@ -603,6 +651,7 @@ function BaselinesPanel({
         unit: "",
         measuredAt: "",
         source: "",
+        area: "",
       });
       onNotice("Baseline saved.");
     } catch (cause) {
@@ -629,6 +678,18 @@ function BaselinesPanel({
       );
     }
   };
+
+  const setArea = (row: AdminBaseline, area: SalesAreaId) =>
+    void patchArea({
+      rows,
+      row,
+      area,
+      update: (id, next) => updateBaseline(clientId, id, { area: next }),
+      onChange,
+      onNotice,
+      onError,
+      message: "Baseline sales area updated.",
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -672,6 +733,13 @@ function BaselinesPanel({
             value={form.source}
             onChange={(value) => setForm((f) => ({ ...f, source: value }))}
           />
+          <AreaSelectField
+            id="new-baseline-area"
+            value={form.area}
+            onChange={(value) =>
+              setForm((f) => ({ ...f, area: value as SalesAreaId | "" }))
+            }
+          />
           <button
             type="submit"
             disabled={saving}
@@ -688,25 +756,30 @@ function BaselinesPanel({
         ) : (
           <ul className="divide-y divide-[#E8E4DC]">
             {rows.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-semibold text-admin-text">{row.label}</p>
-                  <p className="text-sm text-admin-muted">
-                    {row.value}
-                    {row.unit ? ` ${row.unit}` : ""} ·{" "}
-                    {formatDate(row.measuredAt)}
-                  </p>
+              <li key={row.id} className="space-y-2 py-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="font-semibold text-admin-text">{row.label}</p>
+                    <p className="text-sm text-admin-muted">
+                      {row.value}
+                      {row.unit ? ` ${row.unit}` : ""} ·{" "}
+                      {formatDate(row.measuredAt)} · {salesAreaLabel(row.area)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void remove(row)}
+                    className="text-sm font-semibold text-[#8f2d2d]"
+                  >
+                    Delete
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void remove(row)}
-                  className="text-sm font-semibold text-[#8f2d2d]"
-                >
-                  Delete
-                </button>
+                <AreaSelectField
+                  id={`baseline-area-${row.id}`}
+                  value={row.area ?? ""}
+                  onChange={(value) => setArea(row, value as SalesAreaId)}
+                  allowAuto={false}
+                />
               </li>
             ))}
           </ul>
@@ -739,6 +812,7 @@ function ImprovementsPanel({
     ownerSide: "NPSG",
     status: "AGREED" as AdminImprovement["status"],
     targetDate: "",
+    area: "" as SalesAreaId | "",
   });
 
   const submit = async (event: FormEvent) => {
@@ -753,6 +827,7 @@ function ImprovementsPanel({
         ownerSide: form.ownerSide || undefined,
         status: form.status,
         targetDate: toIsoDate(form.targetDate),
+        area: form.area || undefined,
       });
       onChange([created, ...rows]);
       setForm({
@@ -762,6 +837,7 @@ function ImprovementsPanel({
         ownerSide: "NPSG",
         status: "AGREED",
         targetDate: "",
+        area: "",
       });
       onNotice("Improvement saved.");
     } catch (cause) {
@@ -813,6 +889,18 @@ function ImprovementsPanel({
     }
   };
 
+  const setArea = (row: AdminImprovement, area: SalesAreaId) =>
+    void patchArea({
+      rows,
+      row,
+      area,
+      update: (id, next) => updateImprovement(clientId, id, { area: next }),
+      onChange,
+      onNotice,
+      onError,
+      message: "Improvement sales area updated.",
+    });
+
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <AdminCard title="Add improvement">
@@ -863,6 +951,13 @@ function ImprovementsPanel({
             value={form.targetDate}
             onChange={(value) => setForm((f) => ({ ...f, targetDate: value }))}
           />
+          <AreaSelectField
+            id="new-improvement-area"
+            value={form.area}
+            onChange={(value) =>
+              setForm((f) => ({ ...f, area: value as SalesAreaId | "" }))
+            }
+          />
           <button
             type="submit"
             disabled={saving}
@@ -888,6 +983,12 @@ function ImprovementsPanel({
                         {row.description}
                       </p>
                     ) : null}
+                    <p className="mt-1 text-sm text-admin-muted">
+                      {[row.ownerName, row.ownerSide]
+                        .filter(Boolean)
+                        .join(" · ") || "No owner"}{" "}
+                      · {salesAreaLabel(row.area)}
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -908,6 +1009,12 @@ function ImprovementsPanel({
                     { value: "IN_PROGRESS", label: "In progress" },
                     { value: "DONE", label: "Done" },
                   ]}
+                />
+                <AreaSelectField
+                  id={`improvement-area-${row.id}`}
+                  value={row.area ?? ""}
+                  onChange={(value) => setArea(row, value as SalesAreaId)}
+                  allowAuto={false}
                 />
               </li>
             ))}
@@ -939,6 +1046,7 @@ function KpisPanel({
     value: "",
     target: "",
     measuredAt: "",
+    area: "" as SalesAreaId | "",
   });
 
   const submit = async (event: FormEvent) => {
@@ -951,9 +1059,16 @@ function KpisPanel({
         value: Number(form.value),
         target: form.target ? Number(form.target) : undefined,
         measuredAt: toIsoDate(form.measuredAt)!,
+        area: form.area || undefined,
       });
       onChange([created, ...rows]);
-      setForm({ metricKey: "", value: "", target: "", measuredAt: "" });
+      setForm({
+        metricKey: "",
+        value: "",
+        target: "",
+        measuredAt: "",
+        area: "",
+      });
       onNotice("KPI saved.");
     } catch (cause) {
       onError(cause instanceof Error ? cause.message : "Could not save KPI.");
@@ -975,6 +1090,18 @@ function KpisPanel({
       onError(cause instanceof Error ? cause.message : "Could not delete KPI.");
     }
   };
+
+  const setArea = (row: AdminKpi, area: SalesAreaId) =>
+    void patchArea({
+      rows,
+      row,
+      area,
+      update: (id, next) => updateKpi(clientId, id, { area: next }),
+      onChange,
+      onNotice,
+      onError,
+      message: "KPI sales area updated.",
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -1006,6 +1133,13 @@ function KpisPanel({
             onChange={(value) => setForm((f) => ({ ...f, measuredAt: value }))}
             required
           />
+          <AreaSelectField
+            id="new-kpi-area"
+            value={form.area}
+            onChange={(value) =>
+              setForm((f) => ({ ...f, area: value as SalesAreaId | "" }))
+            }
+          />
           <button
             type="submit"
             disabled={saving}
@@ -1025,28 +1159,34 @@ function KpisPanel({
         ) : (
           <ul className="divide-y divide-[#E8E4DC]">
             {rows.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-semibold text-admin-text">
-                    {row.metricKey}
-                  </p>
-                  <p className="text-sm text-admin-muted">
-                    {row.value}
-                    {row.target !== null
-                      ? ` / target ${row.target}`
-                      : ""} · {formatDate(row.measuredAt)}
-                  </p>
+              <li key={row.id} className="space-y-2 py-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="font-semibold text-admin-text">
+                      {row.metricKey}
+                    </p>
+                    <p className="text-sm text-admin-muted">
+                      {row.value}
+                      {row.target !== null
+                        ? ` / target ${row.target}`
+                        : ""} · {formatDate(row.measuredAt)} ·{" "}
+                      {salesAreaLabel(row.area)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void remove(row)}
+                    className="text-sm font-semibold text-[#8f2d2d]"
+                  >
+                    Delete
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void remove(row)}
-                  className="text-sm font-semibold text-[#8f2d2d]"
-                >
-                  Delete
-                </button>
+                <AreaSelectField
+                  id={`kpi-area-${row.id}`}
+                  value={row.area ?? ""}
+                  onChange={(value) => setArea(row, value as SalesAreaId)}
+                  allowAuto={false}
+                />
               </li>
             ))}
           </ul>
@@ -1079,6 +1219,7 @@ function MilestonesPanel({
     ownerName: "",
     ownerSide: "NPSG",
     status: "PLANNED" as AdminMilestone["status"],
+    area: "" as SalesAreaId | "",
   });
 
   const submit = async (event: FormEvent) => {
@@ -1093,6 +1234,7 @@ function MilestonesPanel({
         ownerName: form.ownerName.trim() || undefined,
         ownerSide: form.ownerSide || undefined,
         status: form.status,
+        area: form.area || undefined,
       });
       onChange([...rows, created]);
       setForm({
@@ -1102,6 +1244,7 @@ function MilestonesPanel({
         ownerName: "",
         ownerSide: "NPSG",
         status: "PLANNED",
+        area: "",
       });
       onNotice("Milestone saved.");
     } catch (cause) {
@@ -1148,6 +1291,18 @@ function MilestonesPanel({
       );
     }
   };
+
+  const setArea = (row: AdminMilestone, area: SalesAreaId) =>
+    void patchArea({
+      rows,
+      row,
+      area,
+      update: (id, next) => updateMilestone(clientId, id, { area: next }),
+      onChange,
+      onNotice,
+      onError,
+      message: "Milestone sales area updated.",
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -1200,6 +1355,13 @@ function MilestonesPanel({
               { value: "COMPLETED", label: "Completed" },
             ]}
           />
+          <AreaSelectField
+            id="new-milestone-area"
+            value={form.area}
+            onChange={(value) =>
+              setForm((f) => ({ ...f, area: value as SalesAreaId | "" }))
+            }
+          />
           <button
             type="submit"
             disabled={saving}
@@ -1221,7 +1383,8 @@ function MilestonesPanel({
                   <div>
                     <p className="font-semibold text-admin-text">{row.title}</p>
                     <p className="text-sm text-admin-muted">
-                      {formatDate(row.startDate)} → {formatDate(row.dueDate)}
+                      {formatDate(row.startDate)} → {formatDate(row.dueDate)} ·{" "}
+                      {salesAreaLabel(row.area)}
                     </p>
                   </div>
                   <button
@@ -1243,6 +1406,12 @@ function MilestonesPanel({
                     { value: "IN_PROGRESS", label: "In progress" },
                     { value: "COMPLETED", label: "Completed" },
                   ]}
+                />
+                <AreaSelectField
+                  id={`milestone-area-${row.id}`}
+                  value={row.area ?? ""}
+                  onChange={(value) => setArea(row, value as SalesAreaId)}
+                  allowAuto={false}
                 />
               </li>
             ))}
@@ -1520,13 +1689,15 @@ function SelectField({
   value,
   onChange,
   options,
+  id: idProp,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: Array<{ value: string; label: string }>;
+  id?: string;
 }) {
-  const id = label.toLowerCase().replace(/\s+/g, "-");
+  const id = idProp ?? label.toLowerCase().replace(/\s+/g, "-");
   return (
     <div>
       <label className={adminLabelClass} htmlFor={id}>
@@ -1545,5 +1716,28 @@ function SelectField({
         ))}
       </select>
     </div>
+  );
+}
+
+/** Shared area picker: new records can auto-detect, existing ones override. */
+function AreaSelectField({
+  id,
+  value,
+  onChange,
+  allowAuto = true,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  allowAuto?: boolean;
+}) {
+  return (
+    <SelectField
+      id={id}
+      label="Sales area"
+      value={value}
+      onChange={onChange}
+      options={allowAuto ? SALES_AREA_OPTIONS : SALES_AREA_OVERRIDE_OPTIONS}
+    />
   );
 }

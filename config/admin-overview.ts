@@ -64,7 +64,7 @@ export const adminOverviewConfig = {
   },
   implementation: {
     title: "30–90 Day Sales Performance Implementation",
-    status: "On track",
+    status: "Sample review status",
     currentDay: "Day 35",
     duration: "of 60 ·",
     progressPercent: "58%",
@@ -111,7 +111,7 @@ export const adminOverviewConfig = {
       {
         step: "01",
         question: "Where are we?",
-        focus: "Baseline sales assessment",
+        focus: "Starting sales assessment and baseline measurements.",
         priority: "High",
         owner: "Michael Brickell",
         status: "Completed",
@@ -120,7 +120,7 @@ export const adminOverviewConfig = {
       {
         step: "02",
         question: "What did we find?",
-        focus: "Gaps & key findings",
+        focus: "Performance gaps and key findings.",
         priority: "High",
         owner: "Michael Brickell",
         status: "In review",
@@ -129,7 +129,7 @@ export const adminOverviewConfig = {
       {
         step: "03",
         question: "What are we doing about it?",
-        focus: "Implementation plan",
+        focus: "Agreed improvements and implementation actions.",
         priority: "Medium",
         owner: "John Mathews",
         status: "In progress",
@@ -138,7 +138,7 @@ export const adminOverviewConfig = {
       {
         step: "04",
         question: "Who is responsible?",
-        focus: "Owners & accountability",
+        focus: "Person responsible for each action and its completion.",
         priority: "Medium",
         owner: "John Mathews",
         status: "In progress",
@@ -147,7 +147,7 @@ export const adminOverviewConfig = {
       {
         step: "05",
         question: "Are we getting results?",
-        focus: "KPI tracking · 5 KPIs",
+        focus: "KPI measurements and progress against agreed targets.",
         priority: "High",
         owner: "Michael Brickell",
         status: "Ongoing",

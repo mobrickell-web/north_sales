@@ -32,6 +32,7 @@ import {
 } from "@/components/admin/admin-ui";
 import {
   STAFF_POSITION_LABELS,
+  convertProspectToClient,
   createClientAccount,
   createSalesRepresentative,
   deactivateClientAccess,
@@ -386,6 +387,7 @@ export function AdminAccessManagement() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingClient, setSavingClient] = useState(false);
+  const [convertingId, setConvertingId] = useState<string | null>(null);
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -519,6 +521,33 @@ export function AdminAccessManagement() {
       );
     } finally {
       setWorkingId(null);
+    }
+  };
+
+  const handleConvertToClient = async (request: ClientAccessRequest) => {
+    setConvertingId(request.account.id);
+    setError("");
+    setNotice("");
+    try {
+      await convertProspectToClient(request.account.id);
+      setNotice(
+        `Account for ${request.account.name} successfully converted to Client. Client dashboard functions are now enabled.`,
+      );
+      setRequests((current) =>
+        current.map((req) =>
+          req.account.id === request.account.id
+            ? { ...req, account: { ...req.account, isProspect: false } }
+            : req,
+        ),
+      );
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Could not convert prospect to client.",
+      );
+    } finally {
+      setConvertingId(null);
     }
   };
 
@@ -753,6 +782,7 @@ export function AdminAccessManagement() {
                 <tr className="border-b border-[#E8E4DC] font-secondary text-[11px] tracking-[0.08em] text-[#5C5F66] uppercase">
                   <th className="px-3 py-3 whitespace-nowrap">Client</th>
                   <th className="px-3 py-3 whitespace-nowrap">Email</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Type</th>
                   <th className="px-3 py-3 whitespace-nowrap">Password</th>
                   <th className="px-3 py-3 whitespace-nowrap">Added</th>
                   <th className="px-3 py-3 whitespace-nowrap">Email status</th>
@@ -776,6 +806,17 @@ export function AdminAccessManagement() {
                       </td>
                       <td className="px-3 py-4 text-[13px] text-[#5C5F66]">
                         {request.account.email}
+                      </td>
+                      <td className="px-3 py-4 text-[13px] whitespace-nowrap">
+                        {request.account.isProspect ? (
+                          <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                            Prospect
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                            Client
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-4 text-[13px] text-[#5C5F66]">
                         {password ? (
@@ -858,6 +899,23 @@ export function AdminAccessManagement() {
                             </>
                           ) : request.status === "APPROVED" ? (
                             <>
+                              {request.account.isProspect ? (
+                                <button
+                                  type="button"
+                                  disabled={
+                                    convertingId === request.account.id ||
+                                    workingId === request.id
+                                  }
+                                  onClick={() =>
+                                    void handleConvertToClient(request)
+                                  }
+                                  className="shrink-0 rounded-lg bg-admin-navy px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-admin-navy-hover disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  {convertingId === request.account.id
+                                    ? "Converting…"
+                                    : "Convert to Client"}
+                                </button>
+                              ) : null}
                               <Link
                                 href={`/engagement?clientId=${encodeURIComponent(request.account.id)}`}
                                 className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-admin-border-strong px-3 py-1.5 text-[11px] font-bold text-admin-navy hover:bg-admin-soft"
@@ -917,7 +975,7 @@ export function AdminAccessManagement() {
 
       <AdminCard
         title="Team members"
-        description="Create Executive Account Development Specialist, Sales Performance Implementation Specialist, Fractional VP of Sales, Regional Sales Manager, and Office Manager accounts. Pause access with a comment, or restore a paused account. Accounts are never deleted."
+        description="Create Executive Account Development Specialist, Sales Performance Implementation Specialist, Fractional VP of Sales, Regional Operations Manager, and Office Admin accounts. Pause access with a comment, or restore a paused account. Accounts are never deleted."
       >
         <form
           onSubmit={(event) => void addRepresentative(event)}

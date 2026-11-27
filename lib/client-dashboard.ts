@@ -1,5 +1,11 @@
 import { headers } from "next/headers";
 
+import {
+  isSalesAreaId,
+  resolveSalesAreaId,
+  type SalesAreaId,
+} from "@/config/sales-areas";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 export type ClientBaseline = {
@@ -10,6 +16,7 @@ export type ClientBaseline = {
   unit: string | null;
   measuredAt: string;
   source: string | null;
+  area: SalesAreaId | null;
 };
 
 export type ClientImprovement = {
@@ -21,6 +28,7 @@ export type ClientImprovement = {
   status: "AGREED" | "IN_PROGRESS" | "DONE";
   targetDate: string | null;
   agreedAt: string | null;
+  area: SalesAreaId | null;
 };
 
 export type ClientKpi = {
@@ -29,6 +37,7 @@ export type ClientKpi = {
   value: number;
   measuredAt: string;
   target: number | null;
+  area: SalesAreaId | null;
 };
 
 export type ClientMilestone = {
@@ -39,6 +48,28 @@ export type ClientMilestone = {
   ownerName: string | null;
   ownerSide: string | null;
   status: "PLANNED" | "IN_PROGRESS" | "COMPLETED";
+  area: SalesAreaId | null;
+};
+
+export type ClientSalesAreaKpi = {
+  metricKey: string;
+  latest: ClientKpi;
+  previous: ClientKpi | null;
+  targetReached: boolean;
+  improving: boolean;
+};
+
+export type ClientSalesArea = {
+  id: SalesAreaId;
+  title: string;
+  baselines: ClientBaseline[];
+  milestones: ClientMilestone[];
+  actions: ClientImprovement[];
+  kpis: ClientSalesAreaKpi[];
+  implementationCount: number;
+  openActions: number;
+  kpiCount: number;
+  targetsReached: number;
 };
 
 export type ClientReport = {
@@ -84,14 +115,47 @@ export type ClientDashboardAssessmentHistoryItem = {
   overallScore: number | null;
 };
 
+export type ClientEngagementStep = {
+  step: string;
+  question: string;
+  focus: string;
+  priority: "High" | "Medium";
+  ownerName: string | null;
+  status: "Completed" | "In review" | "In progress" | "Ongoing";
+  updatedAt: string | null;
+};
+
+export type ClientEngagementView = {
+  configured: boolean;
+  companyName: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  durationDays: number | null;
+  durationLabel: string | null;
+  currentDay: number | null;
+  elapsedPercent: number | null;
+  reviewStatus: string | null;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  steps: ClientEngagementStep[];
+};
+
 export type ClientDashboardData = {
   clientId: string;
+  companyName: string | null;
+  // Prospects get the simple dashboard; acquired clients keep the full one.
+  isProspect: boolean;
+  engagement: ClientEngagementView;
+  kpisImproving: number;
+  targetsReached: number;
+  openActions: number;
   assessment: ClientDashboardAssessment | null;
   assessments: ClientDashboardAssessmentHistoryItem[];
   baselines: ClientBaseline[];
   improvements: ClientImprovement[];
   kpis: ClientKpi[];
   milestones: ClientMilestone[];
+  salesAreas: ClientSalesArea[];
   reports: ClientReport[];
 };
 
@@ -129,6 +193,7 @@ function parseBaseline(row: unknown): ClientBaseline | null {
   const label = asString(row.label);
   const value = asNumber(row.value);
   const measuredAt = asString(row.measuredAt);
+  const source = asNullableString(row.source);
   if (!id || !metricKey || !label || value === null || !measuredAt) return null;
   return {
     id,
@@ -137,7 +202,8 @@ function parseBaseline(row: unknown): ClientBaseline | null {
     value,
     unit: asNullableString(row.unit),
     measuredAt,
-    source: asNullableString(row.source),
+    source,
+    area: resolveSalesAreaId(row.area, label, metricKey, source),
   };
 }
 
@@ -146,6 +212,7 @@ function parseImprovement(row: unknown): ClientImprovement | null {
   const id = asString(row.id);
   const title = asString(row.title);
   const status = asString(row.status);
+  const description = asNullableString(row.description);
   if (!id || !title) return null;
   if (status !== "AGREED" && status !== "IN_PROGRESS" && status !== "DONE") {
     return null;
@@ -153,12 +220,13 @@ function parseImprovement(row: unknown): ClientImprovement | null {
   return {
     id,
     title,
-    description: asNullableString(row.description),
+    description,
     ownerName: asNullableString(row.ownerName),
     ownerSide: asNullableString(row.ownerSide),
     status,
     targetDate: asNullableString(row.targetDate),
     agreedAt: asNullableString(row.agreedAt),
+    area: resolveSalesAreaId(row.area, title, description),
   };
 }
 
@@ -175,6 +243,7 @@ function parseKpi(row: unknown): ClientKpi | null {
     value,
     measuredAt,
     target: asNumber(row.target),
+    area: resolveSalesAreaId(row.area, metricKey),
   };
 }
 
@@ -183,6 +252,7 @@ function parseMilestone(row: unknown): ClientMilestone | null {
   const id = asString(row.id);
   const title = asString(row.title);
   const status = asString(row.status);
+  const ownerName = asNullableString(row.ownerName);
   if (!id || !title) return null;
   if (
     status !== "PLANNED" &&
@@ -196,9 +266,10 @@ function parseMilestone(row: unknown): ClientMilestone | null {
     title,
     startDate: asNullableString(row.startDate),
     dueDate: asNullableString(row.dueDate),
-    ownerName: asNullableString(row.ownerName),
+    ownerName,
     ownerSide: asNullableString(row.ownerSide),
     status,
+    area: resolveSalesAreaId(row.area, title, ownerName),
   };
 }
 
@@ -220,6 +291,99 @@ function parseReport(row: unknown): ClientReport | null {
     originalFileName: asNullableString(row.originalFileName),
     contentType: asNullableString(row.contentType),
     canDownload: Boolean(row.canDownload),
+  };
+}
+
+function parseEngagementStep(row: unknown): ClientEngagementStep | null {
+  if (!isRecord(row)) return null;
+  const step = asString(row.step);
+  const question = asString(row.question);
+  const focus = asString(row.focus);
+  const status = asString(row.status);
+  if (!step || !question || !focus || !status) return null;
+  const statuses = ["Completed", "In review", "In progress", "Ongoing"];
+  if (!statuses.includes(status)) return null;
+  return {
+    step,
+    question,
+    focus,
+    priority: row.priority === "High" ? "High" : "Medium",
+    ownerName: asNullableString(row.ownerName),
+    status: status as ClientEngagementStep["status"],
+    updatedAt: asNullableString(row.updatedAt),
+  };
+}
+
+function parseEngagement(raw: unknown): ClientEngagementView {
+  const row = isRecord(raw) ? raw : {};
+  const steps = Array.isArray(row.steps)
+    ? row.steps
+        .map(parseEngagementStep)
+        .filter((step): step is ClientEngagementStep => step !== null)
+    : [];
+  return {
+    configured: Boolean(row.configured),
+    companyName: asNullableString(row.companyName),
+    startDate: asNullableString(row.startDate),
+    endDate: asNullableString(row.endDate),
+    durationDays: asNumber(row.durationDays),
+    durationLabel: asNullableString(row.durationLabel),
+    currentDay: asNumber(row.currentDay),
+    elapsedPercent: asNumber(row.elapsedPercent),
+    reviewStatus: asNullableString(row.reviewStatus),
+    reviewNote: asNullableString(row.reviewNote),
+    reviewedAt: asNullableString(row.reviewedAt),
+    steps,
+  };
+}
+
+function parseSalesAreaKpi(row: unknown): ClientSalesAreaKpi | null {
+  if (!isRecord(row)) return null;
+  const metricKey = asString(row.metricKey);
+  const latest = parseKpi(row.latest);
+  if (!metricKey || !latest) return null;
+  const previous = row.previous ? parseKpi(row.previous) : null;
+  return {
+    metricKey,
+    latest,
+    previous,
+    targetReached: Boolean(row.targetReached),
+    improving: Boolean(row.improving),
+  };
+}
+
+function parseSalesArea(row: unknown): ClientSalesArea | null {
+  if (!isRecord(row)) return null;
+  const id = asString(row.id);
+  const title = asString(row.title);
+  if (!id || !title || !isSalesAreaId(id)) return null;
+  if (
+    !Array.isArray(row.baselines) ||
+    !Array.isArray(row.milestones) ||
+    !Array.isArray(row.actions) ||
+    !Array.isArray(row.kpis)
+  ) {
+    return null;
+  }
+  return {
+    id,
+    title,
+    baselines: row.baselines
+      .map(parseBaseline)
+      .filter((item): item is ClientBaseline => item !== null),
+    milestones: row.milestones
+      .map(parseMilestone)
+      .filter((item): item is ClientMilestone => item !== null),
+    actions: row.actions
+      .map(parseImprovement)
+      .filter((item): item is ClientImprovement => item !== null),
+    kpis: row.kpis
+      .map(parseSalesAreaKpi)
+      .filter((item): item is ClientSalesAreaKpi => item !== null),
+    implementationCount: asNumber(row.implementationCount) ?? 0,
+    openActions: asNumber(row.openActions) ?? 0,
+    kpiCount: asNumber(row.kpiCount) ?? 0,
+    targetsReached: asNumber(row.targetsReached) ?? 0,
   };
 }
 
@@ -248,6 +412,11 @@ function parseDashboard(raw: unknown): ClientDashboardData | null {
   const reports = raw.reports
     .map(parseReport)
     .filter((row): row is ClientReport => row !== null);
+  const salesAreas = Array.isArray(raw.salesAreas)
+    ? raw.salesAreas
+        .map(parseSalesArea)
+        .filter((row): row is ClientSalesArea => row !== null)
+    : [];
 
   const assessments = Array.isArray(raw.assessments)
     ? raw.assessments
@@ -284,12 +453,19 @@ function parseDashboard(raw: unknown): ClientDashboardData | null {
 
   return {
     clientId,
+    companyName: asNullableString(raw.companyName),
+    isProspect: Boolean(raw.isProspect),
+    engagement: parseEngagement(raw.engagement),
+    kpisImproving: asNumber(raw.kpisImproving) ?? 0,
+    targetsReached: asNumber(raw.targetsReached) ?? 0,
+    openActions: asNumber(raw.openActions) ?? 0,
     assessment: parseAssessment(raw.assessment),
     assessments,
     baselines,
     improvements,
     kpis,
     milestones,
+    salesAreas,
     reports,
   };
 }
@@ -357,8 +533,13 @@ function parseAssessment(raw: unknown): ClientDashboardAssessment | null {
   };
 }
 
-/** Session-scoped aggregate for the paying-client dashboard (Chunk 5/6). */
-export async function getClientDashboard(): Promise<ClientDashboardResult> {
+/**
+ * Session-scoped aggregate for the paying-client dashboard (Chunk 5/6).
+ * Staff pass a clientId to preview the same aggregate for their selected client.
+ */
+export async function getClientDashboard(
+  clientId?: string | null,
+): Promise<ClientDashboardResult> {
   const cookie = (await headers()).get("cookie");
   if (!cookie) {
     return {
@@ -367,8 +548,12 @@ export async function getClientDashboard(): Promise<ClientDashboardResult> {
     };
   }
 
+  const path = clientId
+    ? `/api/v1/engagement/manage/clients/${encodeURIComponent(clientId)}/dashboard`
+    : "/api/v1/client/dashboard";
+
   try {
-    const response = await fetch(`${API_URL}/api/v1/client/dashboard`, {
+    const response = await fetch(`${API_URL}${path}`, {
       headers: { cookie },
       cache: "no-store",
     });

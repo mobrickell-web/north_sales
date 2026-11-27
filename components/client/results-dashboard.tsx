@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
   CalendarDays,
   ClipboardList,
+  Mail,
+  RefreshCw,
   RotateCcw,
   SearchX,
   TrendingDown,
@@ -23,9 +26,10 @@ import {
   formatScore,
 } from "@/components/client/dashboard-ui";
 import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
-import type {
-  SalesAlignmentPillarResult,
-  SalesAlignmentResultPayload,
+import {
+  resendAssessmentResultsEmail,
+  type SalesAlignmentPillarResult,
+  type SalesAlignmentResultPayload,
 } from "@/lib/assessment-results-api";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +50,8 @@ export type ResultRecord = {
   overallScore: number;
   maxScore: number;
   createdAt: string;
+  emailSentAt?: string | null;
+  emailError?: string | null;
 };
 
 export type ResultsDashboardState =
@@ -133,6 +139,93 @@ function rankPillars(pillars: SalesAlignmentPillarResult[]) {
   return { highest, lowest, allEqual: highest.score === lowest.score };
 }
 
+function ResultsEmailStatus({ record }: { record: ResultRecord }) {
+  const [emailSentAt, setEmailSentAt] = useState<string | null>(
+    record.emailSentAt ?? null,
+  );
+  const [emailError, setEmailError] = useState<string | null>(
+    record.emailError ?? null,
+  );
+  const [sending, setSending] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleResend = async () => {
+    setSending(true);
+    setActionError(null);
+    try {
+      const delivery = await resendAssessmentResultsEmail(record.id);
+      setEmailSentAt(delivery.emailSent ? new Date().toISOString() : null);
+      setEmailError(delivery.emailError);
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : "Could not resend the email. Please try again.",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <section
+      className={cn(
+        "flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center",
+        emailSentAt
+          ? "border-admin-status-published/40 bg-admin-status-published-bg"
+          : "border-admin-gold/50 bg-admin-warning-bg",
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        <Mail
+          aria-hidden
+          className={cn(
+            "mt-0.5 size-4 shrink-0",
+            emailSentAt
+              ? "text-admin-status-published"
+              : "text-admin-gold-deep",
+          )}
+        />
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold text-admin-navy">
+            {emailSentAt
+              ? "Results saved and email sent"
+              : "Results saved — email not sent"}
+          </p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-admin-muted">
+            {emailSentAt ? (
+              <>
+                Sent to {record.email} on <LocalDate value={emailSentAt} />
+              </>
+            ) : (
+              (emailError ?? "The results email was not sent.")
+            )}
+          </p>
+          {actionError ? (
+            <p className="mt-1 text-[12px] text-admin-status-draft">
+              {actionError}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      {!emailSentAt ? (
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={sending}
+          className={cn("w-fit disabled:opacity-60", secondaryLinkClass)}
+        >
+          <RefreshCw
+            aria-hidden
+            className={cn("size-3.5", sending && "animate-spin")}
+          />
+          {sending ? "Sending…" : "Resend Results Email"}
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
 function ResultsContent({
   viewer,
   record,
@@ -150,7 +243,15 @@ function ResultsContent({
 
   return (
     <div className="pt-6">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      {viewer.role !== "USER" && record.emailSentAt !== undefined ? (
+        <ResultsEmailStatus record={record} />
+      ) : null}
+      <section
+        className={cn(
+          "flex flex-col justify-between gap-4 sm:flex-row sm:items-end",
+          viewer.role !== "USER" && record.emailSentAt !== undefined && "mt-6",
+        )}
+      >
         <div className="min-w-0">
           <p className="text-[11px] font-semibold tracking-[0.14em] text-admin-gold-deep uppercase">
             {payload.title} · {copy.eyebrow}
