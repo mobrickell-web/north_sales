@@ -82,6 +82,7 @@ export type ClientAccessRequest = {
     id: string;
     name: string;
     email: string;
+    phone?: string | null;
     emailVerifiedAt: string | null;
     isActive: boolean;
     isProspect?: boolean;
@@ -110,6 +111,7 @@ export type CreatedClientAccount = {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
   isActive: boolean;
   createdAt: string;
   adminSetPassword?: string | null;
@@ -409,6 +411,7 @@ export function createClientAccount(input: {
   name: string;
   email: string;
   password: string;
+  phone?: string;
 }) {
   return adminFetch<CreatedClientAccount>("/api/v1/auth/admin/clients", {
     method: "POST",

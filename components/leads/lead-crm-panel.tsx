@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+
+import { useDeleteConfirmation } from "@/components/shared/delete-confirmation-dialog";
 import {
   Building2,
   CalendarClock,
@@ -625,6 +627,7 @@ function ContactsSection({
   const [editPhone, setEditPhone] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const { confirmDelete, dialog } = useDeleteConfirmation();
 
   const resetCreate = () => {
     setName("");
@@ -690,19 +693,27 @@ function ContactsSection({
     }
   };
 
-  const remove = async (contactId: string) => {
-    setBusyId(contactId);
-    onError("");
-    try {
-      await deleteLeadContact(leadId, contactId);
-      if (editingId === contactId) setEditingId(null);
-      await onChanged("Contact removed.");
-    } catch (cause) {
-      onError(errorMessage(cause, "Could not delete the contact."));
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const remove = (contactId: string, name: string) =>
+    confirmDelete({
+      title: "Delete contact?",
+      description: `“${name}” will be removed from this lead.`,
+      confirmLabel: "Delete contact",
+      errorMessage: "Could not delete the contact.",
+      onConfirm: async () => {
+        setBusyId(contactId);
+        onError("");
+        try {
+          await deleteLeadContact(leadId, contactId);
+          if (editingId === contactId) setEditingId(null);
+          await onChanged("Contact removed.");
+        } catch (cause) {
+          onError(errorMessage(cause, "Could not delete the contact."));
+          throw cause;
+        } finally {
+          setBusyId(null);
+        }
+      },
+    });
 
   return (
     <section>
@@ -862,7 +873,7 @@ function ContactsSection({
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void remove(contact.id)}
+                        onClick={() => remove(contact.id, contact.name)}
                         className="cursor-pointer text-[12px] font-medium text-[#8f2d2d] hover:underline disabled:opacity-60"
                       >
                         {busy ? "…" : "Delete"}
@@ -875,6 +886,7 @@ function ContactsSection({
           })}
         </ul>
       )}
+      {dialog}
     </section>
   );
 }

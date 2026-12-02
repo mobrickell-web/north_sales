@@ -1277,30 +1277,159 @@ export const siteConfig = {
   //public-cover-page-content
 
   publicCover: {
-    title: "Private Website Access",
-    tagline: "Strengthening Sales Performance. Improving Business Results.",
-    introduction:
-      "NORTH POINT SALES GROUP helps established businesses improve sales performance, strengthen sales systems, and develop more effective sales leadership within their existing sales organizations.",
-    privacyTitle: "Why Our Website Access Is Private",
-    privacyParagraphs: [
-      "Our complete website contains extensive proprietary information about our sales performance methods, processes, implementation approach, and services developed through years of experience.",
-      "To protect this information, we provide access through private Google Meet presentations with authorized NORTH POINT SALES GROUP representatives.",
-      "Prospective clients can review our complete website, ask questions, and understand our services and investment options before making any financial commitment.",
-      "We believe in complete transparency with prospective clients while protecting our proprietary business information.",
-    ],
-    phone: {
-      label: "1-800-696-6971",
-      href: "tel:1-800-696-6971",
+    pillars: {
+      eyebrow: "OUR THREE PILLARS",
+      heading: "Building a Stronger Sales Organization",
+      items: [
+        {
+          id: "performance",
+          title: "SALES PERFORMANCE",
+          description:
+            "Generate more opportunities, improve closing ratios, increase individual sales performance and grow existing customer accounts.",
+        },
+        {
+          id: "systems",
+          title: "SALES SYSTEMS",
+          description:
+            "Improve the processes, tools and procedures that help your sales team operate more effectively and consistently.",
+        },
+        {
+          id: "leadership",
+          title: "SALES LEADERSHIP SUPPORT",
+          description:
+            "Provide your existing sales leadership with additional expertise, resources and hands-on implementation support.",
+        },
+      ],
+      closingTitle: "Not Every Company Needs the Same Solution.",
+      closingDescription:
+        "Your organization may require improvements in just one specific area or across all three pillars. Our engagements are tailored to your individual needs.",
+      closingEmphasis: "Keep What Works. Improve What Doesn't.",
     },
-    email: {
-      label: "Email: contact@northpointsalesgroup.com",
-      // Gmail's web compose opens in any browser, unlike mailto: which needs
-      // a default mail app on the visitor's computer.
-      href: "https://mail.google.com/mail/?view=cm&fs=1&to=contact@northpointsalesgroup.com",
+    opportunities: {
+      eyebrow: "IDENTIFYING OPPORTUNITIES FOR IMPROVEMENT",
+      heading: "Six Common Sales Performance Challenges",
+      items: [
+        "Sales growth has slowed or stalled.",
+        "Salespeople are producing inconsistent results.",
+        "Too many sales opportunities are being lost.",
+        "Existing customer accounts are not reaching their full potential.",
+        "Management lacks clear visibility into sales performance.",
+        "Increasing sales appears to require hiring more salespeople.",
+      ],
+      introduction:
+        "Discuss your sales performance challenges with one of our Sales Performance Implementation Specialists during a complimentary, private one-hour consultation.",
+      buttonLabel: "Schedule Your Complimentary Sales Performance Review",
+      note: "No cost. No obligation.",
     },
-    representativeLogin: {
-      label: "Authorized User Login",
-      href: "/login",
+    advantage: {
+      eyebrow: "THE BOUTIQUE ADVANTAGE",
+      heading: "More Than Advice. Actual Implementation.",
+      introduction:
+        "NORTH POINT SALES GROUP is a boutique B2B sales performance implementation firm providing personalized, hands-on support to established businesses.",
+      items: [
+        "Direct, senior-level professional attention and accountability.",
+        "Focused or comprehensive implementation engagements.",
+        "Minimal unnecessary disruption to existing operations.",
+        "Done-with-you and done-for-you implementation.",
+        "Sales leadership support and fractional VP of Sales services, when appropriate.",
+      ],
+      closing:
+        "Engagement scope, duration and cost are established in writing before any financial commitment.",
+    },
+    community: {
+      title: "Our Commitment to Performance & Accountability",
+      paragraphs: [
+        "Every engagement is structured around clearly defined objectives, measurable performance indicators and mutual accountability.",
+        "Our objective is to help your organization achieve measurable and sustainable improvements in sales performance and profitability, regardless of the length of your sales cycle.",
+        "We work to improve closing ratios and generate more revenue and contribution profit from your existing sales resources.",
+      ],
+      closing:
+        "Defined Objectives. Measurable Progress. Direct Accountability.",
+    },
+    industry: {
+      heading: "You Know Your Industry.\nOur Expertise Is the Sales Process.",
+      paragraphs: [
+        "We do not need to know how to manufacture your products or deliver your services to help optimize the performance of your sales organization.",
+        "Regardless of industry, successful B2B sales organizations share common fundamentals, including prospecting, presentations, follow-up, pipeline management, closing sales, customer retention and sales leadership.",
+        "Your organization provides the industry, product and customer knowledge. We provide the expertise to identify and implement improvements in how your sales organization operates and performs.",
+      ],
+      closingLines: [
+        "Your Industry Expertise. Our Sales Performance Expertise.",
+        "A Collaborative Approach to Better Results.",
+      ],
+    },
+    access: {
+      eyebrow: "PRIVATE WEBSITE ACCESS",
+      heading: "Why Our Website Access Is Private",
+      paragraphs: [
+        "Our complete website contains proprietary sales performance methods, tools and implementation procedures.",
+        "Through a private Google Meet presentation, prospective clients can review our services, methodology and investment options before making any financial commitment.",
+      ],
+      loginLabel: "Authorized User Login",
+      loginHref: "/login",
+      consultationLabel: "Request My Complimentary Sales Performance Review",
+      note: "No login is required to request a complimentary consultation.",
+    },
+    schedule: {
+      eyebrow: "YOUR FIRST STEP",
+      heading: "Schedule Your Complimentary One-Hour Sales Performance Review",
+      introduction:
+        "Discuss your current sales performance, identify potential areas for improvement and discover how NORTH POINT SALES GROUP may be able to help.",
+      reassurance: "Private. No cost. No obligation.",
+      fields: {
+        name: "Full Name",
+        company: "Company Name",
+        title: "Position / Title",
+        website: "Company Website",
+        email: "Business Email",
+        phone: "Telephone Number",
+        revenue:
+          "Approximate Annual Gross Sales Generated by Your Existing Sales Team",
+        teamSize: "Current Number of Sales Representatives",
+        objectives:
+          "What would you most like to improve within your sales organization?",
+      },
+      revenueOptions: [
+        "Under $1 million",
+        "$1 million – under $5 million",
+        "$5 million – under $10 million",
+        "$10 million – under $25 million",
+        "$25 million – under $50 million",
+        "$50 million – under $100 million",
+        "$100 million or more",
+        "Prefer to discuss privately",
+      ],
+      teamSizeOptions: [
+        "No dedicated sales representatives",
+        "1–3",
+        "4–10",
+        "11–25",
+        "26–50",
+        "51–100",
+        "More than 100",
+      ],
+      revenueHelp:
+        "Please estimate the annual gross sales generated by your sales team rather than your company's total annual revenue.",
+      consent:
+        "By submitting this form, you are requesting that NORTH POINT SALES GROUP contact you regarding your inquiry. Please review our",
+      privacyTitle: "Your Privacy Is Important to Us.",
+      privacyMessage:
+        "Your personal and business information will remain confidential and will never be sold or shared with third parties for marketing purposes. The information you provide will be used to respond to your inquiry and prepare for your private consultation.",
+      submitLabel: "Request My Complimentary Sales Performance Review",
+      submittingLabel: "Sending request…",
+      successTitle: "Request received",
+      successMessage:
+        "Thank you for your interest. NORTH POINT SALES GROUP will contact you regarding your complimentary sales performance review.",
+      directContact: "Prefer to speak with us directly?",
+      privacyHref: "/privacy-policy",
+    },
+    footer: {
+      subline: "A DONE-WITH-YOU, DONE-FOR-YOU SYSTEM",
+      serviceLine:
+        "Sales Performance | Sales Systems | Sales Leadership Support",
+      contactLabel: "Contact Us",
+      privateAccessTitle: "Private Website & Dashboard Access",
+      copyrightSuffix: "All Rights Reserved.",
     },
   },
   nav: [
@@ -4903,6 +5032,7 @@ NORTH POINT SALES GROUP may help improve sales productivity by:
     contact: {
       phone: "800-696-6971",
       email: "contact@northpointsalesgroup.com",
+      location: "Montrose, Colorado, United States",
       scope: "Serving Clients Nationwide",
     },
 

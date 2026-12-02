@@ -58,7 +58,7 @@ type ClientAccessRequest = {
 
 type AuthCookies = Awaited<ReturnType<APIRequestContext["cookies"]>>;
 
-type AuthSession = {
+export type AuthSession = {
   cookies: AuthCookies;
   profile: AuthProfile;
 };
@@ -85,7 +85,11 @@ function errorMessage(body: Envelope<unknown> | null, response: APIResponse) {
 export async function apiCall<T>(
   context: APIRequestContext,
   pathname: string,
-  options: { method?: "GET" | "POST" | "DELETE"; data?: unknown } = {},
+  options: {
+    method?: "GET" | "POST" | "PATCH" | "DELETE";
+    data?: unknown;
+    allowError?: boolean;
+  } = {},
 ): Promise<{ response: APIResponse; data: T }> {
   const response = await context.fetch(pathname, {
     method: options.method ?? "GET",
@@ -104,6 +108,9 @@ export async function apiCall<T>(
   }
 
   if (!response.ok() || body?.status === false) {
+    if (options.allowError) {
+      return { response, data: (body?.data ?? body ?? null) as T };
+    }
     throw new Error(errorMessage(body as Envelope<unknown> | null, response));
   }
 
@@ -160,6 +167,29 @@ function createApiContext() {
 }
 
 /**
+ * Cookie expiry alone is not enough: backend sessions can be revoked or
+ * rotated. Re-check `/auth/me`, and let `getAuthSession` re-login when needed.
+ */
+async function sessionIsAuthenticated(session: AuthSession | undefined) {
+  if (!sessionIsUsable(session)) return false;
+  const context = await createApiContext();
+  try {
+    await context.addCookies(session!.cookies);
+    const response = await context.fetch("/api/v1/auth/me");
+    return response.status() === 200;
+  } finally {
+    await context.dispose();
+  }
+}
+
+/** An API request context carrying a cached login session's cookies. */
+export async function createAuthenticatedApiContext(session: AuthSession) {
+  const context = await createApiContext();
+  await context.addCookies(session.cookies);
+  return context;
+}
+
+/**
  * Reuses one real login per account for the whole Playwright run. Browser
  * projects still exercise the UI login path in E-AU-01; the cached sessions
  * prevent the backend's 5/min login throttle from making the suite flaky.
@@ -173,7 +203,7 @@ export async function getAuthSession(
   },
 ): Promise<AuthSession> {
   const cache = readSessionCache();
-  if (sessionIsUsable(cache[key])) return cache[key];
+  if (await sessionIsAuthenticated(cache[key])) return cache[key];
 
   const context = await createApiContext();
   try {

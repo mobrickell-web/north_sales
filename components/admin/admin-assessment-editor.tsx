@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import { useDeleteConfirmation } from "@/components/shared/delete-confirmation-dialog";
 import { AdminSidebar } from "@/components/shared/admin-sidebar";
 import { AdminTopbar } from "@/components/shared/admin-topbar";
 import { AdminAssessmentPreviewSheet } from "@/components/admin/admin-assessment-preview-sheet";
@@ -90,6 +91,8 @@ export function AdminAssessmentEditor({
   assessmentId: string;
 }) {
   const router = useRouter();
+  const { confirmDelete, dialog: deleteConfirmationDialog } =
+    useDeleteConfirmation();
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [checking, setChecking] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
@@ -492,6 +495,7 @@ export function AdminAssessmentEditor({
       deletedRef.current = false;
       setActionError(errorMessage(cause, "Could not delete this assessment."));
       setStatusPending(false);
+      throw cause; // let the shared delete popup surface the error
     }
   };
 
@@ -672,7 +676,15 @@ export function AdminAssessmentEditor({
                     </button>
                     <button
                       type="button"
-                      onClick={() => void removeAssessment()}
+                      onClick={() =>
+                        confirmDelete({
+                          title: "Delete assessment?",
+                          description: `“${document.title}” and its questions will be permanently removed.`,
+                          confirmLabel: "Delete assessment",
+                          errorMessage: "Could not delete this assessment.",
+                          onConfirm: removeAssessment,
+                        })
+                      }
                       disabled={statusPending}
                       className="block w-full rounded-md px-3 py-2.5 text-left text-[14px] text-admin-logout transition-colors hover:bg-admin-sidebar hover:text-admin-sidebar-text focus-visible:bg-admin-sidebar focus-visible:text-admin-sidebar-text focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                     >
@@ -832,7 +844,14 @@ export function AdminAssessmentEditor({
                           </span>
                           <button
                             type="button"
-                            onClick={() => removeSection(section.id)}
+                            onClick={() =>
+                              confirmDelete({
+                                title: "Delete section?",
+                                description: `“${section.title}” and its questions will be removed from this assessment.`,
+                                confirmLabel: "Delete section",
+                                onConfirm: () => removeSection(section.id),
+                              })
+                            }
                             aria-label={`Delete ${section.title}`}
                             className="flex size-9 cursor-pointer items-center justify-center rounded-md text-admin-logout hover:bg-admin-soft"
                           >
@@ -939,7 +958,14 @@ export function AdminAssessmentEditor({
                           </button>
                           <button
                             type="button"
-                            onClick={() => removeQuestion(question.id)}
+                            onClick={() =>
+                              confirmDelete({
+                                title: "Delete question?",
+                                description: `“${question.prompt}” will be removed from this section.`,
+                                confirmLabel: "Delete question",
+                                onConfirm: () => removeQuestion(question.id),
+                              })
+                            }
                             aria-label={`Delete question ${index + 1}`}
                             className="flex size-9 cursor-pointer items-center justify-center rounded-md text-admin-logout hover:bg-admin-soft"
                           >
@@ -1195,6 +1221,7 @@ export function AdminAssessmentEditor({
           onCreateSection={saveNewSection}
         />
       ) : null}
+      {deleteConfirmationDialog}
     </div>
   );
 }

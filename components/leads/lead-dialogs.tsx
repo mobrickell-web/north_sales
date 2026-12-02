@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, Loader2, Trash2, X } from "lucide-react";
+import { ChevronDown, Loader2, X } from "lucide-react";
 
 import {
   ANNUAL_GROSS_REVENUE_KIND_LABELS,
@@ -30,6 +30,7 @@ import {
   listLeadActivities,
   updateLead,
 } from "@/lib/leads-api";
+import { DeleteConfirmationDialog } from "@/components/shared/delete-confirmation-dialog";
 import { cn } from "@/lib/utils";
 
 const inputClass =
@@ -831,79 +832,28 @@ export function DeleteLeadDialog({
   onOpenChange: (open: boolean) => void;
   onDeleted: (lead: Lead) => void;
 }) {
-  const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState("");
-
-  const confirm = async () => {
-    if (!lead) return;
-    setDeleting(true);
-    setError("");
-    try {
-      await deleteLead(lead.id);
-      onDeleted(lead);
-    } catch (cause) {
-      setError(
-        errorMessage(cause, "Could not delete the lead. Please try again."),
-      );
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
-    <Dialog.Root
+    <DeleteConfirmationDialog
       open={lead !== null}
-      onOpenChange={(open) => {
-        if (!open) setError("");
-        onOpenChange(open);
+      onOpenChange={onOpenChange}
+      title="Delete lead?"
+      confirmLabel="Delete lead"
+      errorMessage="Could not delete the lead. Please try again."
+      description={
+        lead
+          ? `${leadDisplayName(lead)} and their notes will be permanently removed.`
+          : undefined
+      }
+      onConfirm={async () => {
+        if (!lead) return;
+        await deleteLead(lead.id);
       }}
-    >
-      <DialogFrame
-        title="Delete lead?"
-        description={
-          lead
-            ? `${leadDisplayName(lead)} and their notes will be permanently removed.`
-            : ""
-        }
-        className="max-w-[440px]"
-      >
-        <div className="px-5 py-4 sm:px-6">
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-lg border border-[#f3c9c9] bg-[#fdf3f3] px-3 py-2 text-[13px] text-[#8f2d2d]"
-            >
-              {error}
-            </p>
-          ) : (
-            <p className="text-[13px] text-admin-muted">
-              This can&apos;t be undone.
-            </p>
-          )}
-        </div>
-        <footer className="flex items-center justify-end gap-2 border-t border-admin-border px-5 py-3 sm:px-6">
-          <Dialog.Close className="inline-flex h-10 cursor-pointer items-center rounded-lg border border-admin-border-strong bg-admin-surface px-4 text-[12px] font-semibold text-admin-text-strong hover:bg-admin-soft">
-            Cancel
-          </Dialog.Close>
-          <button
-            type="button"
-            onClick={() => void confirm()}
-            disabled={deleting}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#8f2d2d] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#7a2525] disabled:cursor-wait disabled:opacity-70"
-          >
-            {deleting ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Trash2 className="size-4" />
-            )}
-            {deleting ? "Deleting…" : "Delete lead"}
-          </button>
-        </footer>
-      </DialogFrame>
-    </Dialog.Root>
+      onSuccess={() => {
+        if (lead) onDeleted(lead);
+      }}
+    />
   );
 }
-
 export function AssignLeadDialog({
   lead,
   assignees,

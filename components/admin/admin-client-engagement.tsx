@@ -11,8 +11,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, Filter, Loader2 } from "lucide-react";
+import { ChevronDown, Filter, Loader2, Search } from "lucide-react";
 
+import { AdminDropdown } from "@/components/admin/admin-dropdown";
+import { useDeleteConfirmation } from "@/components/shared/delete-confirmation-dialog";
 import {
   AdminAlert,
   AdminCard,
@@ -20,6 +22,11 @@ import {
   adminLabelClass,
   adminPrimaryButtonClass,
 } from "@/components/admin/admin-ui";
+import {
+  CLIENT_SEARCH_SCOPE_OPTIONS,
+  clientMatchesQuery,
+  type ClientSearchScope,
+} from "@/lib/client-search";
 import { cn } from "@/lib/utils";
 import {
   SALES_AREA_OPTIONS,
@@ -65,7 +72,10 @@ type ApprovedClient = {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
 };
+
+/** Which client field(s) the client search query matches against. */
 
 type UndoState =
   | { kind: "baseline"; clientId: string; row: AdminBaseline }
@@ -291,6 +301,9 @@ export function AdminClientEngagement() {
 
   const [clients, setClients] = useState<ApprovedClient[]>([]);
   const [clientId, setClientId] = useState(queryClientId);
+  const [clientQuery, setClientQuery] = useState("");
+  const [clientSearchScope, setClientSearchScope] =
+    useState<ClientSearchScope>("all");
   const [tab, setTab] = useState<TabKey>("baselines");
   const [loadingClients, setLoadingClients] = useState(true);
   const [loadingData, setLoadingData] = useState(false);
@@ -309,6 +322,14 @@ export function AdminClientEngagement() {
     [clients, clientId],
   );
 
+  const filteredClients = useMemo(
+    () =>
+      clients.filter((client) =>
+        clientMatchesQuery(client, clientQuery, clientSearchScope),
+      ),
+    [clients, clientQuery, clientSearchScope],
+  );
+
   const loadClients = useCallback(async () => {
     setLoadingClients(true);
     try {
@@ -322,6 +343,7 @@ export function AdminClientEngagement() {
           id: request.account.id,
           name: request.account.name,
           email: request.account.email,
+          phone: request.account.phone ?? null,
         }))
         .sort((a, b) => a.name.localeCompare(b.name));
       setClients(approved);
@@ -487,13 +509,58 @@ export function AdminClientEngagement() {
         title="Client engagement data"
         description="Enter baselines, improvements, KPIs, schedule, and reports for one approved client. Only that client will see the published data on their dashboard."
       >
+        <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(150px,200px)] sm:items-end">
+          <div>
+            <label
+              htmlFor="engagement-client-search"
+              className={adminLabelClass}
+            >
+              Search clients
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-muted" />
+              <input
+                id="engagement-client-search"
+                type="search"
+                value={clientQuery}
+                onChange={(event) => setClientQuery(event.target.value)}
+                placeholder="Search by name, email or phone…"
+                aria-label="Search clients"
+                className={cn(adminInputClass, "pl-9")}
+              />
+            </div>
+          </div>
+          <div>
+            <span className={adminLabelClass}>Search in</span>
+            <AdminDropdown
+              value={clientSearchScope}
+              onChange={(value) =>
+                setClientSearchScope(value as ClientSearchScope)
+              }
+              options={CLIENT_SEARCH_SCOPE_OPTIONS}
+              ariaLabel="Search field"
+            />
+          </div>
+        </div>
+        {filteredClients.length === 0 ? (
+          <p className="mb-4 rounded-lg border border-dashed border-admin-border bg-admin-surface px-4 py-3 text-[13px] text-admin-muted">
+            No clients match your search. Clear the filter to see all approved
+            clients.
+          </p>
+        ) : null}
         <ClientFilterDropdown
           label="Approved client"
           value={clientId}
-          emptyLabel="No approved clients yet"
-          options={clients.map((client) => ({
+          emptyLabel={
+            clientQuery.trim()
+              ? "No clients match your search"
+              : "No approved clients yet"
+          }
+          options={filteredClients.map((client) => ({
             value: client.id,
-            label: `${client.name} · ${client.email}`,
+            label: `${client.name} · ${client.email}${
+              client.phone ? ` · ${client.phone}` : ""
+            }`,
           }))}
           onChange={(next) => {
             setClientId(next);
@@ -619,6 +686,7 @@ function BaselinesPanel({
   onDeleted: (row: AdminBaseline) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const { confirmDelete, dialog } = useDeleteConfirmation();
   const [form, setForm] = useState({
     metricKey: "",
     label: "",
@@ -663,21 +731,28 @@ function BaselinesPanel({
     }
   };
 
-  const remove = async (row: AdminBaseline) => {
-    if (!window.confirm(`Delete baseline “${row.label}”?`)) return;
-    const previous = rows;
-    onChange(rows.filter((item) => item.id !== row.id));
-    onDeleted(row);
-    try {
-      await deleteBaseline(clientId, row.id);
-      onNotice("Baseline deleted.");
-    } catch (cause) {
-      onChange(previous);
-      onError(
-        cause instanceof Error ? cause.message : "Could not delete baseline.",
-      );
-    }
-  };
+  const remove = (row: AdminBaseline) =>
+    confirmDelete({
+      title: "Delete baseline?",
+      description: `“${row.label}” will be permanently removed.`,
+      confirmLabel: "Delete baseline",
+      onConfirm: async () => {
+        const previous = rows;
+        onChange(rows.filter((item) => item.id !== row.id));
+        onDeleted(row);
+        try {
+          await deleteBaseline(clientId, row.id);
+          onNotice("Baseline deleted.");
+        } catch (cause) {
+          onChange(previous);
+          onError(
+            cause instanceof Error
+              ? cause.message
+              : "Could not delete baseline.",
+          );
+        }
+      },
+    });
 
   const setArea = (row: AdminBaseline, area: SalesAreaId) =>
     void patchArea({
@@ -768,7 +843,7 @@ function BaselinesPanel({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void remove(row)}
+                    onClick={() => remove(row)}
                     className="text-sm font-semibold text-[#8f2d2d]"
                   >
                     Delete
@@ -785,6 +860,7 @@ function BaselinesPanel({
           </ul>
         )}
       </AdminCard>
+      {dialog}
     </div>
   );
 }
@@ -805,6 +881,7 @@ function ImprovementsPanel({
   onDeleted: (row: AdminImprovement) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const { confirmDelete, dialog } = useDeleteConfirmation();
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -871,23 +948,28 @@ function ImprovementsPanel({
     }
   };
 
-  const remove = async (row: AdminImprovement) => {
-    if (!window.confirm(`Delete improvement “${row.title}”?`)) return;
-    const previous = rows;
-    onChange(rows.filter((item) => item.id !== row.id));
-    onDeleted(row);
-    try {
-      await deleteImprovement(clientId, row.id);
-      onNotice("Improvement deleted.");
-    } catch (cause) {
-      onChange(previous);
-      onError(
-        cause instanceof Error
-          ? cause.message
-          : "Could not delete improvement.",
-      );
-    }
-  };
+  const remove = (row: AdminImprovement) =>
+    confirmDelete({
+      title: "Delete improvement?",
+      description: `“${row.title}” will be permanently removed.`,
+      confirmLabel: "Delete improvement",
+      onConfirm: async () => {
+        const previous = rows;
+        onChange(rows.filter((item) => item.id !== row.id));
+        onDeleted(row);
+        try {
+          await deleteImprovement(clientId, row.id);
+          onNotice("Improvement deleted.");
+        } catch (cause) {
+          onChange(previous);
+          onError(
+            cause instanceof Error
+              ? cause.message
+              : "Could not delete improvement.",
+          );
+        }
+      },
+    });
 
   const setArea = (row: AdminImprovement, area: SalesAreaId) =>
     void patchArea({
@@ -992,7 +1074,7 @@ function ImprovementsPanel({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void remove(row)}
+                    onClick={() => remove(row)}
                     className="text-sm font-semibold text-[#8f2d2d]"
                   >
                     Delete
@@ -1021,6 +1103,7 @@ function ImprovementsPanel({
           </ul>
         )}
       </AdminCard>
+      {dialog}
     </div>
   );
 }
@@ -1041,6 +1124,7 @@ function KpisPanel({
   onDeleted: (row: AdminKpi) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const { confirmDelete, dialog } = useDeleteConfirmation();
   const [form, setForm] = useState({
     metricKey: "",
     value: "",
@@ -1077,19 +1161,26 @@ function KpisPanel({
     }
   };
 
-  const remove = async (row: AdminKpi) => {
-    if (!window.confirm(`Delete KPI “${row.metricKey}”?`)) return;
-    const previous = rows;
-    onChange(rows.filter((item) => item.id !== row.id));
-    onDeleted(row);
-    try {
-      await deleteKpi(clientId, row.id);
-      onNotice("KPI deleted.");
-    } catch (cause) {
-      onChange(previous);
-      onError(cause instanceof Error ? cause.message : "Could not delete KPI.");
-    }
-  };
+  const remove = (row: AdminKpi) =>
+    confirmDelete({
+      title: "Delete KPI?",
+      description: `“${row.metricKey}” will be permanently removed.`,
+      confirmLabel: "Delete KPI",
+      onConfirm: async () => {
+        const previous = rows;
+        onChange(rows.filter((item) => item.id !== row.id));
+        onDeleted(row);
+        try {
+          await deleteKpi(clientId, row.id);
+          onNotice("KPI deleted.");
+        } catch (cause) {
+          onChange(previous);
+          onError(
+            cause instanceof Error ? cause.message : "Could not delete KPI.",
+          );
+        }
+      },
+    });
 
   const setArea = (row: AdminKpi, area: SalesAreaId) =>
     void patchArea({
@@ -1175,7 +1266,7 @@ function KpisPanel({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void remove(row)}
+                    onClick={() => remove(row)}
                     className="text-sm font-semibold text-[#8f2d2d]"
                   >
                     Delete
@@ -1192,6 +1283,7 @@ function KpisPanel({
           </ul>
         )}
       </AdminCard>
+      {dialog}
     </div>
   );
 }
@@ -1212,6 +1304,7 @@ function MilestonesPanel({
   onDeleted: (row: AdminMilestone) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const { confirmDelete, dialog } = useDeleteConfirmation();
   const [form, setForm] = useState({
     title: "",
     startDate: "",
@@ -1276,21 +1369,28 @@ function MilestonesPanel({
     }
   };
 
-  const remove = async (row: AdminMilestone) => {
-    if (!window.confirm(`Delete milestone “${row.title}”?`)) return;
-    const previous = rows;
-    onChange(rows.filter((item) => item.id !== row.id));
-    onDeleted(row);
-    try {
-      await deleteMilestone(clientId, row.id);
-      onNotice("Milestone deleted.");
-    } catch (cause) {
-      onChange(previous);
-      onError(
-        cause instanceof Error ? cause.message : "Could not delete milestone.",
-      );
-    }
-  };
+  const remove = (row: AdminMilestone) =>
+    confirmDelete({
+      title: "Delete milestone?",
+      description: `“${row.title}” will be permanently removed.`,
+      confirmLabel: "Delete milestone",
+      onConfirm: async () => {
+        const previous = rows;
+        onChange(rows.filter((item) => item.id !== row.id));
+        onDeleted(row);
+        try {
+          await deleteMilestone(clientId, row.id);
+          onNotice("Milestone deleted.");
+        } catch (cause) {
+          onChange(previous);
+          onError(
+            cause instanceof Error
+              ? cause.message
+              : "Could not delete milestone.",
+          );
+        }
+      },
+    });
 
   const setArea = (row: AdminMilestone, area: SalesAreaId) =>
     void patchArea({
@@ -1389,7 +1489,7 @@ function MilestonesPanel({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void remove(row)}
+                    onClick={() => remove(row)}
                     className="text-sm font-semibold text-[#8f2d2d]"
                   >
                     Delete
@@ -1418,6 +1518,7 @@ function MilestonesPanel({
           </ul>
         )}
       </AdminCard>
+      {dialog}
     </div>
   );
 }
@@ -1436,6 +1537,7 @@ function ReportsPanel({
   onError: (message: string) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const { confirmDelete, dialog } = useDeleteConfirmation();
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: "",
@@ -1497,20 +1599,25 @@ function ReportsPanel({
     }
   };
 
-  const remove = async (row: AdminReport) => {
-    if (!window.confirm(`Delete report “${row.title}”?`)) return;
-    const previous = rows;
-    onChange(rows.filter((item) => item.id !== row.id));
-    try {
-      await deleteReport(clientId, row.id);
-      onNotice("Report deleted.");
-    } catch (cause) {
-      onChange(previous);
-      onError(
-        cause instanceof Error ? cause.message : "Could not delete report.",
-      );
-    }
-  };
+  const remove = (row: AdminReport) =>
+    confirmDelete({
+      title: "Delete report?",
+      description: `“${row.title}” will be permanently removed.`,
+      confirmLabel: "Delete report",
+      onConfirm: async () => {
+        const previous = rows;
+        onChange(rows.filter((item) => item.id !== row.id));
+        try {
+          await deleteReport(clientId, row.id);
+          onNotice("Report deleted.");
+        } catch (cause) {
+          onChange(previous);
+          onError(
+            cause instanceof Error ? cause.message : "Could not delete report.",
+          );
+        }
+      },
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -1610,7 +1717,7 @@ function ReportsPanel({
                   ) : null}
                   <button
                     type="button"
-                    onClick={() => void remove(row)}
+                    onClick={() => remove(row)}
                     className="text-sm font-semibold text-[#8f2d2d]"
                   >
                     Delete
@@ -1621,6 +1728,7 @@ function ReportsPanel({
           </ul>
         )}
       </AdminCard>
+      {dialog}
     </div>
   );
 }

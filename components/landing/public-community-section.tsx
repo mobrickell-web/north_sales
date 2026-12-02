@@ -1,0 +1,41 @@
+import { ShieldCheck } from "lucide-react";
+
+import { siteConfig } from "@/config/site";
+
+export function PublicCommunitySection() {
+  const { community } = siteConfig.publicCover;
+
+  return (
+    <section
+      aria-labelledby="public-community-heading"
+      className="bg-white px-2 py-2 sm:px-5 sm:py-5"
+    >
+      <div className="border-2 border-[#BD9B5A] bg-primary p-[2px] sm:border-[3px]">
+        <div className="flex flex-col items-center justify-center border border-[#BD9B5A] bg-primary px-4 py-10 text-center text-white sm:min-h-[510px] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+          <ShieldCheck
+            aria-hidden="true"
+            className="size-11 text-[#EFC778] sm:size-16"
+            strokeWidth={1.1}
+          />
+          <h2
+            id="public-community-heading"
+            className="mt-5 max-w-[650px] text-balance font-heading text-[26px] leading-[1.2] font-normal tracking-[-0.015em] text-[#EFC778] sm:mt-6 sm:text-[34px] lg:text-[38px]"
+          >
+            {community.title}
+          </h2>
+          <div aria-hidden="true" className="mt-7 h-1 w-16 bg-[#BD9B5A]" />
+
+          <div className="mt-6 flex w-full max-w-[980px] flex-col gap-4 font-body text-[14px] leading-6 text-white sm:mt-7 sm:text-[17px] sm:leading-[1.8]">
+            {community.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+
+          <p className="mt-5 text-balance font-secondary text-[14px] leading-6 font-bold text-[#EFC778] sm:text-[17px] sm:leading-7">
+            {community.closing}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

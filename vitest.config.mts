@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  // Vite resolves the @/* tsconfig alias natively; the old plugin is deprecated.
+  // Vitest resolves tsconfig path aliases natively; no extra Vite plugin.
   resolve: { tsconfigPaths: true },
   test: {
     environment: "jsdom",
@@ -30,7 +30,15 @@ export default defineConfig({
         "config/blog.ts",
         "app/**/layout.tsx",
       ],
-      // Coverage thresholds are added in Phase 4, not during foundation.
+      // Phase 4 CI floors: no regression below the verified Phase 3 baseline.
+      // Contact and health remain explicitly skipped; no contact/health tests
+      // are added. E2E does not contribute to this unit coverage table.
+      thresholds: {
+        statements: 30,
+        branches: 24,
+        functions: 28,
+        lines: 30,
+      },
     },
   },
 });

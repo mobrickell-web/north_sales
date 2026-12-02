@@ -12,10 +12,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
+    "test:e2e": "npm run test:db:prepare && node scripts/clear-e2e-auth-cache.mjs && dotenv-cli -e .env.test -- playwright test",
+    "test:e2e:ui": "npm run test:db:prepare && node scripts/clear-e2e-auth-cache.mjs && dotenv-cli -e .env.test -- playwright test --ui",
     "test:install:browsers": "playwright install --with-deps",
-    "test:cov:all": "npm run test:cov && npm run test:e2e"
+    "test:cov:all": "dotenv-cli -e .env -- vitest run --coverage && npm run test:e2e",
+    "test:db:migrate": "npm --prefix ../../backend run test:db:migrate",
+    "test:db:seed": "npm --prefix ../../backend run test:db:seed",
+    "test:db:reset": "npm --prefix ../../backend run test:db:reset",
+    "test:db:prepare": "npm run test:db:migrate && npm run test:db:seed"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
@@ -41,6 +45,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
     "jsdom": "^31.0.1",

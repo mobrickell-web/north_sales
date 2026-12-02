@@ -434,7 +434,15 @@ export function AdminAccessManagement() {
       : requests.filter((request) => {
           const name = request.account.name.toLowerCase();
           const email = request.account.email.toLowerCase();
-          return name.includes(q) || email.includes(q);
+          const phone = (request.account.phone ?? "").toLowerCase();
+          const queryDigits = q.replace(/\D/g, "");
+          const phoneDigits = phone.replace(/\D/g, "");
+          return (
+            name.includes(q) ||
+            email.includes(q) ||
+            phone.includes(q) ||
+            (queryDigits.length > 0 && phoneDigits.includes(queryDigits))
+          );
         });
     // Newest first.
     return [...matched].sort(
@@ -613,6 +621,7 @@ export function AdminAccessManagement() {
         name: String(formData.get("name") ?? ""),
         email,
         password,
+        phone: String(formData.get("phone") ?? "").trim(),
       });
       form.reset();
       setNotice(
@@ -712,7 +721,7 @@ export function AdminAccessManagement() {
         title="Clients"
         description="Create client accounts and share their login credentials with them, review access requests, and manage access. Pausing access revokes the client's active sessions. Accounts are never deleted."
       >
-        <div className="mb-6 grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto_minmax(200px,1.1fr)]">
+        <div className="mb-6 grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto_minmax(200px,1.1fr)]">
           <form
             onSubmit={(event) => void addClient(event)}
             className="contents"
@@ -738,6 +747,16 @@ export function AdminAccessManagement() {
                 autoComplete="off"
               />
             </label>
+            <label>
+              <span className={adminLabelClass}>Phone (optional)</span>
+              <input
+                name="phone"
+                type="tel"
+                maxLength={50}
+                className={adminInputClass}
+                autoComplete="off"
+              />
+            </label>
             <PasswordField name="password" />
             <button
               type="submit"
@@ -757,7 +776,7 @@ export function AdminAccessManagement() {
                 setClientQuery(event.target.value);
                 setClientSkip(0);
               }}
-              placeholder="Search clients by name or email…"
+              placeholder="Search clients by name, email or phone…"
               aria-label="Search clients"
               className="min-w-0 flex-1 bg-transparent text-[14px] text-[#001528] outline-none placeholder:text-[#8A8F98]"
             />

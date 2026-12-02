@@ -179,16 +179,83 @@ describe("AdminClientEngagement", () => {
 
   // C-EN-01
   it("rolls back an optimistic delete when the helper rejects", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     mocks.deleteBaseline.mockRejectedValueOnce(new Error("Delete blocked"));
     const user = userEvent.setup();
     await renderManager();
 
+    // Shared delete-confirmation popup replaces window.confirm.
     await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete baseline" }));
 
     expect(await screen.findByText("Delete blocked")).toBeInTheDocument();
     expect(mocks.deleteBaseline).toHaveBeenCalledWith("client-1", baseline.id);
     expect(screen.getByText("Win rate")).toBeInTheDocument();
+  }, 5_000);
+
+  // C-EN-01
+  it("filters clients by name, email, or phone with a field dropdown", async () => {
+    const user = userEvent.setup();
+    mocks.listClientAccessRequests.mockResolvedValue([
+      approvedClient,
+      {
+        ...approvedClient,
+        id: "request-2",
+        account: {
+          ...approvedClient.account,
+          id: "client-2",
+          name: "Beta Corp",
+          email: "beta@corp.test",
+          phone: "+1 555 987 6543",
+        },
+      },
+    ]);
+    renderTest(<AdminClientEngagement />);
+    expect(
+      await screen.findByText(/Editing engagement data for/),
+    ).toBeInTheDocument();
+
+    // No query: both approved clients are listed.
+    await user.click(screen.getByRole("button", { name: "Approved client" }));
+    expect(
+      screen.getByRole("option", { name: /Acme Client/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: /Beta Corp/ }),
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    // Search by email in "All fields" scope.
+    await user.type(screen.getByLabelText("Search clients"), "beta@corp");
+    await user.click(screen.getByRole("button", { name: "Approved client" }));
+    expect(
+      screen.getByRole("option", { name: /Beta Corp/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: /Acme Client/ }),
+    ).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    // Narrow scope to "Name": email no longer matches.
+    await user.click(screen.getByRole("button", { name: "Search field" }));
+    await user.click(screen.getByRole("option", { name: "Name" }));
+    await user.click(screen.getByRole("button", { name: "Approved client" }));
+    expect(
+      screen.queryByRole("option", { name: /Beta Corp/ }),
+    ).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    // Phone scope matches digits ignoring formatting.
+    await user.clear(screen.getByLabelText("Search clients"));
+    await user.type(screen.getByLabelText("Search clients"), "5559876543");
+    await user.click(screen.getByRole("button", { name: "Search field" }));
+    await user.click(screen.getByRole("option", { name: "Phone" }));
+    await user.click(screen.getByRole("button", { name: "Approved client" }));
+    expect(
+      screen.getByRole("option", { name: /Beta Corp/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: /Acme Client/ }),
+    ).not.toBeInTheDocument();
   }, 5_000);
 
   // C-EN-01

@@ -17,17 +17,19 @@ const noopSubscribe = () => () => {};
 export interface DropdownOption<T extends string = string> {
   value: T;
   label: string;
+  disabled?: boolean;
 }
 
 export interface AdminDropdownProps<T extends string = string> {
   value: T;
   onChange: (value: T) => void;
-  options: (DropdownOption<T> | T)[];
+  options: readonly (DropdownOption<T> | T)[];
   placeholder?: string;
   icon?: LucideIcon;
   className?: string;
   buttonClassName?: string;
   menuClassName?: string;
+  optionHoverClassName?: string;
   disabled?: boolean;
   align?: "left" | "right";
   ariaLabel?: string;
@@ -43,6 +45,7 @@ export function AdminDropdown<T extends string = string>({
   className,
   buttonClassName,
   menuClassName,
+  optionHoverClassName,
   disabled = false,
   align = "left",
   ariaLabel,
@@ -71,7 +74,9 @@ export function AdminDropdown<T extends string = string>({
     typeof opt === "string" ? { value: opt, label: opt } : opt,
   );
 
-  const selectedOption = normalizedOptions.find((opt) => opt.value === value);
+  const selectedOption = normalizedOptions.find(
+    (opt) => opt.value === value && !opt.disabled,
+  );
   const displayLabel = selectedOption ? selectedOption.label : placeholder;
 
   const updatePosition = useCallback(() => {
@@ -187,9 +192,11 @@ export function AdminDropdown<T extends string = string>({
                   <button
                     key={String(option.value)}
                     type="button"
+                    disabled={option.disabled}
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => {
+                      if (option.disabled) return;
                       onChange(option.value);
                       setIsOpen(false);
                       buttonRef.current?.focus();
@@ -198,7 +205,12 @@ export function AdminDropdown<T extends string = string>({
                       "flex w-full items-center justify-between rounded-[8px] px-3.5 py-2 text-left text-[13px] transition-colors duration-150 cursor-pointer",
                       isSelected
                         ? "bg-[#1E293B] font-medium text-white"
-                        : "text-[#334155] font-normal hover:bg-[#F1F5F9] hover:text-[#0F172A]",
+                        : option.disabled
+                          ? "cursor-not-allowed text-[#64748B]"
+                          : cn(
+                              "text-[#334155] font-normal hover:bg-[#F1F5F9] hover:text-[#0F172A]",
+                              optionHoverClassName,
+                            ),
                     )}
                   >
                     <span className="truncate">{option.label}</span>

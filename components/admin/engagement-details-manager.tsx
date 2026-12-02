@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, Save } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Search } from "lucide-react";
 
-import { AdminAlert, adminInputClass } from "@/components/admin/admin-ui";
+import {
+  AdminAlert,
+  adminInputClass,
+  adminLabelClass,
+} from "@/components/admin/admin-ui";
 import { AdminDropdown } from "@/components/admin/admin-dropdown";
 import {
   getClientEngagement,
@@ -13,6 +17,12 @@ import {
   type EngagementManagerDetail,
   type ManageableClient,
 } from "@/lib/engagement-manager";
+import {
+  CLIENT_SEARCH_SCOPE_OPTIONS,
+  clientMatchesQuery,
+  type ClientSearchScope,
+} from "@/lib/client-search";
+import { cn } from "@/lib/utils";
 import type { ClientEngagementStep } from "@/lib/client-dashboard";
 
 type StepDraft = Omit<ClientEngagementStep, "ownerName" | "updatedAt"> & {
@@ -116,6 +126,9 @@ export function EngagementDetailsManager({
   initialClientId?: string;
 }) {
   const [clients, setClients] = useState<ManageableClient[]>([]);
+  const [clientQuery, setClientQuery] = useState("");
+  const [clientSearchScope, setClientSearchScope] =
+    useState<ClientSearchScope>("all");
   const [selectedId, setSelectedId] = useState("");
   const [detail, setDetail] = useState<EngagementManagerDetail | null>(null);
   const [form, setForm] = useState<FormDraft>(toForm(null));
@@ -277,6 +290,39 @@ export function EngagementDetailsManager({
         ) : null}
 
         <div className="mb-5 flex flex-col gap-3">
+          <div className="grid w-full gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(150px,200px)] sm:items-end">
+            <div>
+              <label
+                htmlFor="engagement-manage-client-search"
+                className={adminLabelClass}
+              >
+                Search clients
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-muted" />
+                <input
+                  id="engagement-manage-client-search"
+                  type="search"
+                  value={clientQuery}
+                  onChange={(event) => setClientQuery(event.target.value)}
+                  placeholder="Search by name, email or phone…"
+                  aria-label="Search clients"
+                  className={cn(adminInputClass, "pl-9")}
+                />
+              </div>
+            </div>
+            <div>
+              <span className={adminLabelClass}>Search in</span>
+              <AdminDropdown
+                value={clientSearchScope}
+                onChange={(value) =>
+                  setClientSearchScope(value as ClientSearchScope)
+                }
+                options={CLIENT_SEARCH_SCOPE_OPTIONS}
+                ariaLabel="Search field"
+              />
+            </div>
+          </div>
           <div className="grid w-full gap-1.5 text-[12px] font-medium text-admin-text">
             <span>Client</span>
             <AdminDropdown
@@ -294,16 +340,22 @@ export function EngagementDetailsManager({
               placeholder="Select a client"
               options={[
                 { value: "", label: "Select a client" },
-                ...clients.map((client) => ({
-                  value: client.id,
-                  label: `${client.companyName || client.name} · ${client.email}${
-                    client.isProspect
-                      ? " (prospect)"
-                      : client.configured
-                        ? " (configured)"
-                        : ""
-                  }`,
-                })),
+                ...clients
+                  .filter((client) =>
+                    clientMatchesQuery(client, clientQuery, clientSearchScope),
+                  )
+                  .map((client) => ({
+                    value: client.id,
+                    label: `${client.companyName || client.name} · ${client.email}${
+                      client.phone ? ` · ${client.phone}` : ""
+                    }${
+                      client.isProspect
+                        ? " (prospect)"
+                        : client.configured
+                          ? " (configured)"
+                          : ""
+                    }`,
+                  })),
               ]}
               ariaLabel="Client"
             />

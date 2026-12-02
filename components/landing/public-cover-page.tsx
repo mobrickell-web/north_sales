@@ -1,21 +1,24 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 
-import { ContactDialog } from "@/components/layout/contact-dialog";
 import {
   ScheduleAppointmentProvider,
   useScheduleAppointment,
 } from "@/components/schedule/schedule-provider";
 import { HeroSection } from "@/components/landing/hero-section";
+import { PublicPillarsSection } from "@/components/landing/public-pillars-section";
+import { PublicOpportunitiesSection } from "@/components/landing/public-opportunities-section";
+import { PublicAdvantageSection } from "@/components/landing/public-advantage-section";
+import { PublicCommunitySection } from "@/components/landing/public-community-section";
+import { PublicIndustrySection } from "@/components/landing/public-industry-section";
+import { PublicAccessSection } from "@/components/landing/public-access-section";
+import { PublicScheduleSection } from "@/components/landing/public-schedule-section";
+import { PublicFooterSection } from "@/components/landing/public-footer-section";
 import { siteConfig } from "@/config/site";
 
 function PublicCoverContent() {
   const { openSchedule } = useScheduleAppointment();
-  const { publicCover } = siteConfig;
-  const [isContactOpen, setIsContactOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#020B1E] text-white">
@@ -48,60 +51,15 @@ function PublicCoverContent() {
 
       <main id="main" className="flex flex-1 flex-col">
         <HeroSection hideSecondaryCta />
-
-        <section className="flex w-full flex-1 justify-center bg-background">
-          <div className="flex w-full max-w-4xl flex-col items-center px-5 py-12 text-center sm:px-8 sm:py-16">
-            <h2 className="font-heading text-2xl font-bold tracking-wide text-primary uppercase sm:text-3xl">
-              {publicCover.title}
-            </h2>
-            <p className="mt-3 font-secondary text-sm font-semibold tracking-[0.08em] text-bronze uppercase sm:text-base">
-              {publicCover.tagline}
-            </p>
-            <p className="mt-5 max-w-3xl text-base leading-7 text-foreground sm:text-lg sm:leading-8">
-              {publicCover.introduction}
-            </p>
-
-            <h2 className="mt-10 font-heading text-xl font-bold tracking-[0.06em] text-primary uppercase sm:mt-12 sm:text-2xl">
-              {publicCover.privacyTitle}
-            </h2>
-            <div className="mt-5 flex max-w-3xl flex-col gap-4 text-[15px] leading-7 text-foreground sm:text-base sm:leading-8">
-              {publicCover.privacyParagraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-
-            <div className="mt-9 flex flex-col items-center gap-2 text-base sm:text-lg">
-              <a
-                href={publicCover.phone.href}
-                className="font-semibold tracking-wide text-primary transition-colors hover:text-bronze"
-              >
-                {publicCover.phone.label}
-              </a>
-              <button
-                type="button"
-                onClick={() => setIsContactOpen(true)}
-                className="cursor-pointer text-bronze underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-primary"
-              >
-                {publicCover.email.label}
-              </button>
-            </div>
-
-            <ContactDialog
-              open={isContactOpen}
-              onOpenChange={setIsContactOpen}
-            />
-
-            <div className="mt-9 flex w-full max-w-xl flex-col justify-center gap-3 sm:flex-row">
-              <Link
-                href={publicCover.representativeLogin.href}
-                className="inline-flex min-h-12 items-center justify-center border border-bronze px-5 text-center font-secondary text-xs font-bold tracking-[0.08em] text-bronze uppercase transition-colors hover:bg-bronze hover:text-white"
-              >
-                {publicCover.representativeLogin.label}
-              </Link>
-            </div>
-          </div>
-        </section>
+        <PublicPillarsSection />
+        <PublicOpportunitiesSection />
+        <PublicAdvantageSection />
+        <PublicCommunitySection />
+        <PublicIndustrySection />
+        <PublicAccessSection />
+        <PublicScheduleSection />
       </main>
+      <PublicFooterSection />
     </div>
   );
 }
