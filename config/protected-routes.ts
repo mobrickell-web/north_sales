@@ -15,8 +15,6 @@ export const protectedRoutes = [
   "/on-behalf",
   "/blogs",
   "/careers",
-  "/privacy-policy",
-  "/terms-of-use",
   // Public free assessment (noindex); completion creates client access.
   "/sales-alignment-assessment",
   "/login",

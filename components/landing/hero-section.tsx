@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
@@ -10,10 +11,19 @@ import { useScheduleAppointment } from "@/components/schedule/schedule-provider"
 export function HeroSection({
   hidePrimaryCta = false,
   hideSecondaryCta = false,
+  showLoginCta = false,
+  bodyOverride,
+  bodyEmphasis,
+  imageOverride,
 }: {
   /** Hide Schedule a Consultation (e.g. signed-in private site). */
   hidePrimaryCta?: boolean;
   hideSecondaryCta?: boolean;
+  /** Show the authorized user login beside the public consultation CTA. */
+  showLoginCta?: boolean;
+  bodyOverride?: string;
+  bodyEmphasis?: string;
+  imageOverride?: { src: string; alt: string };
 }) {
   const { hero } = siteConfig;
   const { openSchedule } = useScheduleAppointment();
@@ -40,10 +50,15 @@ export function HeroSection({
           </p>
 
           <p className="font-secondary text-[15px] leading-[1.45] font-normal text-white sm:text-[16px] lg:text-[17px]">
-            {hero.body}
+            {bodyOverride ?? hero.body}
           </p>
+          {bodyEmphasis ? (
+            <p className="font-secondary text-[15px] leading-[1.45] font-bold text-white sm:text-[16px] lg:text-[17px]">
+              {bodyEmphasis}
+            </p>
+          ) : null}
 
-          {!hidePrimaryCta || !hideSecondaryCta ? (
+          {!hidePrimaryCta || !hideSecondaryCta || showLoginCta ? (
             <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2.5">
               {!hidePrimaryCta ? (
                 <button
@@ -53,6 +68,14 @@ export function HeroSection({
                 >
                   {hero.primaryCta.label}
                 </button>
+              ) : null}
+              {showLoginCta ? (
+                <Link
+                  href={siteConfig.publicCover.access.loginHref}
+                  className="inline-flex min-h-[43px] w-full items-center justify-center border border-gold px-5 text-center font-secondary text-[12px] font-bold tracking-[0.06em] whitespace-normal text-gold uppercase transition-colors hover:bg-gold hover:text-[#001528] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto sm:whitespace-nowrap"
+                >
+                  {siteConfig.publicCover.access.loginLabel}
+                </Link>
               ) : null}
               {!hideSecondaryCta ? (
                 <button
@@ -70,8 +93,8 @@ export function HeroSection({
         {/* Right image — in normal flow on mobile; absolute on lg so it can't spill into the footer */}
         <div className="relative isolate h-[260px] w-full shrink-0 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[55%]">
           <Image
-            src={hero.image.src}
-            alt={hero.image.alt}
+            src={(imageOverride ?? hero.image).src}
+            alt={(imageOverride ?? hero.image).alt}
             fill
             priority
             unoptimized

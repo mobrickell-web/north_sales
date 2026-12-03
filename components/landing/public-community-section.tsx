@@ -25,11 +25,19 @@ export function PublicCommunitySection() {
           </h2>
           <div aria-hidden="true" className="mt-7 h-1 w-16 bg-[#BD9B5A]" />
 
-          <div className="mt-6 flex w-full max-w-[980px] flex-col gap-4 font-body text-[14px] leading-6 text-white sm:mt-7 sm:text-[17px] sm:leading-[1.8]">
-            {community.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+          <ol className="mt-6 flex w-full max-w-[980px] flex-col gap-4 font-body text-[14px] leading-6 text-white sm:mt-7 sm:gap-5 sm:text-[17px] sm:leading-[1.8]">
+            {community.paragraphs.map((paragraph, index) => (
+              <li
+                key={paragraph}
+                className="grid grid-cols-[24px_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[30px_minmax(0,1fr)] sm:gap-3"
+              >
+                <span className="text-right font-secondary font-bold text-[#EFC778]">
+                  {index + 1}.
+                </span>
+                <p className="text-center">{paragraph}</p>
+              </li>
             ))}
-          </div>
+          </ol>
 
           <p className="mt-5 text-balance font-secondary text-[14px] leading-6 font-bold text-[#EFC778] sm:text-[17px] sm:leading-7">
             {community.closing}

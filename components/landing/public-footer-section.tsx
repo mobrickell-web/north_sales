@@ -11,7 +11,7 @@ export function PublicFooterSection() {
 
   const links = [
     ...footer.legal,
-    { label: copy.contactLabel, href: "#public-schedule-heading" },
+    { label: copy.contactLabel, href: "/#public-schedule-heading" },
     { label: access.loginLabel, href: access.loginHref },
   ];
 

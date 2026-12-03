@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/terms-of-use",
   },
+  robots: { index: true, follow: true },
 };
 
 export default function TermsOfUseRoute() {

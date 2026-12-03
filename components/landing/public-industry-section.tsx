@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+
 import { siteConfig } from "@/config/site";
 
 export function PublicIndustrySection() {
@@ -20,9 +22,19 @@ export function PublicIndustrySection() {
           className="mx-auto mt-6 h-1 w-16 bg-[#BD9B5A]"
         />
 
-        <div className="mx-auto mt-6 flex max-w-[980px] flex-col gap-4 font-body text-[15px] leading-6 text-primary sm:mt-7 sm:text-[18px] sm:leading-8">
+        <div className="mx-auto mt-6 flex w-full max-w-[880px] flex-col gap-4 text-left font-body text-[15px] leading-6 text-primary sm:mt-7 sm:gap-5 sm:text-[18px] sm:leading-8">
           {industry.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <div
+              key={paragraph}
+              className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[24px_minmax(0,1fr)] sm:gap-4"
+            >
+              <Check
+                aria-hidden="true"
+                className="mt-0.5 size-[18px] text-bronze sm:mt-1 sm:size-5"
+                strokeWidth={2.1}
+              />
+              <p className="min-w-0">{paragraph}</p>
+            </div>
           ))}
         </div>
 

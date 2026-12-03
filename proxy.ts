@@ -13,13 +13,13 @@ const PUBLIC_PATHS = [
   "/verification-code",
   "/update-password",
   "/sales-alignment-assessment",
+  "/privacy-policy",
+  "/terms-of-use",
 ] as const;
 
 const REPRESENTATIVE_PATHS = [
   "/blogs",
   "/careers",
-  "/privacy-policy",
-  "/terms-of-use",
   "/sales-alignment-assessment",
   "/on-behalf",
   // The leads page itself only admits EADS specialists.

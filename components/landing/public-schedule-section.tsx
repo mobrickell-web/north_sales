@@ -297,16 +297,6 @@ export function PublicScheduleSection() {
                 />
               </div>
 
-              <p className="font-body text-[13px] leading-5 text-[#40546A] sm:text-sm sm:leading-6">
-                {copy.consent}{" "}
-                <Link
-                  href={copy.privacyHref}
-                  className="underline underline-offset-2 hover:text-bronze"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </p>
               {error ? (
                 <p
                   role="alert"
@@ -337,12 +327,23 @@ export function PublicScheduleSection() {
             <p className="mt-3 font-body text-[14px] leading-6 sm:text-[16px] sm:leading-7">
               {copy.privacyMessage}
             </p>
-            <Link
-              href={copy.privacyHref}
-              className="mt-4 inline-block font-body text-[16px] underline underline-offset-2 hover:text-bronze"
-            >
-              Privacy Policy
-            </Link>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 font-body text-[15px] sm:text-[16px]">
+              <Link
+                href={copy.privacyHref}
+                className="underline underline-offset-2 hover:text-bronze"
+              >
+                Privacy Policy
+              </Link>
+              <span aria-hidden="true" className="text-bronze">
+                |
+              </span>
+              <Link
+                href={copy.termsHref}
+                className="underline underline-offset-2 hover:text-bronze"
+              >
+                Terms of Use
+              </Link>
+            </div>
           </aside>
         </div>
 
