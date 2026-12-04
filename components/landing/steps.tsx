@@ -123,7 +123,9 @@ export function Steps({ sectionNumber = 6 }: StepsProps) {
             {salesEngagement.subtitle && (
               <div className="mt-2 max-w-[900px] space-y-1">
                 {salesEngagement.subtitle.map((line, index) => {
-                  const lead = line.match(/^(30 days|60 days|90 days)(\s.*)?$/);
+                  const lead = line.match(
+                    /^(30 days|45-60 days|60 days|90 days)(\s.*)?$/,
+                  );
                   return (
                     <p
                       key={index}

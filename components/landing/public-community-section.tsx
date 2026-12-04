@@ -34,7 +34,7 @@ export function PublicCommunitySection() {
                 <span className="text-right font-secondary font-bold text-[#EFC778]">
                   {index + 1}.
                 </span>
-                <p className="text-center">{paragraph}</p>
+                <p className="text-left">{paragraph}</p>
               </li>
             ))}
           </ol>

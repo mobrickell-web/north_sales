@@ -1,7 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
-
 import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
 import { siteConfig } from "@/config/site";
 
@@ -29,21 +27,22 @@ export function PublicOpportunitiesSection() {
           className="mx-auto mt-6 h-1 w-16 bg-[#BD9B5A]"
         />
 
-        <ul className="mx-auto mt-7 max-w-[825px] divide-y divide-[#DEDAD2] border-b border-[#DEDAD2] text-left">
-          {opportunities.items.map((item) => (
+        <ol className="mx-auto mt-7 max-w-[825px] divide-y divide-[#DEDAD2] border-b border-[#DEDAD2] text-left">
+          {opportunities.items.map((item, index) => (
             <li
               key={item}
               className="flex min-h-[52px] items-start gap-3 py-3 font-body text-[15px] leading-6 text-primary sm:min-h-[58px] sm:items-center sm:gap-5 sm:py-3 sm:text-[18px] sm:leading-7"
             >
-              <Check
+              <span
                 aria-hidden="true"
-                className="mt-0.5 size-[18px] shrink-0 text-bronze sm:mt-0 sm:size-[22px]"
-                strokeWidth={2.1}
-              />
+                className="mt-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-full border border-bronze font-secondary text-xs font-bold text-bronze sm:mt-0 sm:size-[26px] sm:text-sm"
+              >
+                {index + 1}
+              </span>
               <span>{item}</span>
             </li>
           ))}
-        </ul>
+        </ol>
 
         <p className="mx-auto mt-6 max-w-[980px] font-body text-[15px] leading-6 text-primary sm:text-[18px] sm:leading-8">
           {opportunities.introduction}
