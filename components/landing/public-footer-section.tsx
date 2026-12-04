@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 
+import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
 import { siteConfig } from "@/config/site";
 
 export function PublicFooterSection() {
   const { footer, publicCover, name } = siteConfig;
+  const { openPolicy } = usePublicPolicyDialog();
   const copy = publicCover.footer;
   const access = publicCover.access;
   const phoneDigits = footer.contact.phone.replace(/\D/g, "");
@@ -55,12 +59,27 @@ export function PublicFooterSection() {
           {links.map((link, index) => (
             <span key={link.label} className="inline-flex items-center gap-4">
               {index > 0 ? <span aria-hidden="true">|</span> : null}
-              <Link
-                href={link.href}
-                className="underline underline-offset-2 hover:text-[#F0C982]"
-              >
-                {link.label}
-              </Link>
+              {link.href === "/privacy-policy" ||
+              link.href === "/terms-of-use" ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openPolicy(
+                      link.href === "/privacy-policy" ? "privacy" : "terms",
+                    )
+                  }
+                  className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-[#F0C982]"
+                >
+                  {link.label}
+                </button>
+              ) : (
+                <Link
+                  href={link.href}
+                  className="underline underline-offset-2 hover:text-[#F0C982]"
+                >
+                  {link.label}
+                </Link>
+              )}
             </span>
           ))}
         </nav>

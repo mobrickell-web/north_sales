@@ -12,6 +12,7 @@ import { PublicAccessSection } from "@/components/landing/public-access-section"
 import { PublicScheduleSection } from "@/components/landing/public-schedule-section";
 import { PublicFooterSection } from "@/components/landing/public-footer-section";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
+import { PublicPolicyDialogProvider } from "@/components/legal/public-policy-dialog";
 import { siteConfig } from "@/config/site";
 
 function PublicCoverContent() {
@@ -25,7 +26,6 @@ function PublicCoverContent() {
           showLoginCta
           bodyOverride={siteConfig.publicCover.hero.body}
           bodyEmphasis={siteConfig.publicCover.hero.emphasis}
-          imageOverride={siteConfig.publicCover.hero.image}
         />
         <PublicPillarsSection />
         <PublicOpportunitiesSection />
@@ -44,7 +44,9 @@ function PublicCoverContent() {
 export function PublicCoverPage() {
   return (
     <ScheduleAppointmentProvider>
-      <PublicCoverContent />
+      <PublicPolicyDialogProvider>
+        <PublicCoverContent />
+      </PublicPolicyDialogProvider>
     </ScheduleAppointmentProvider>
   );
 }

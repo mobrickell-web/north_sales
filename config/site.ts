@@ -1281,10 +1281,6 @@ export const siteConfig = {
       body: "NORTH POINT SALES GROUP helps established businesses identify and implement practical improvements designed to increase annual gross sales, improve sales performance and strengthen profitability.",
       emphasis:
         "Maximize the potential of your existing sales team without necessarily hiring more salespeople.",
-      image: {
-        src: "/images/pub-hero.svg",
-        alt: "Business leaders working together to improve sales performance",
-      },
     },
     pillars: {
       eyebrow: "OUR THREE PILLARS",
@@ -1428,8 +1424,6 @@ export const siteConfig = {
       successMessage:
         "Thank you for your interest. NORTH POINT SALES GROUP will contact you regarding your complimentary sales performance review.",
       directContact: "Prefer to speak with us directly?",
-      privacyHref: "/privacy-policy",
-      termsHref: "/terms-of-use",
     },
     footer: {
       subline: "A DONE-WITH-YOU, DONE-FOR-YOU SYSTEM",

@@ -2,10 +2,10 @@
 
 import { FormEvent, useState } from "react";
 import { CheckCircle2, LockKeyhole } from "lucide-react";
-import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
 import { AdminDropdown } from "@/components/admin/admin-dropdown";
+import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
 import { sendContactMessage } from "@/lib/contact-api";
 
 type ScheduleForm = {
@@ -42,6 +42,7 @@ const dropdownButtonClass =
 export function PublicScheduleSection() {
   const copy = siteConfig.publicCover.schedule;
   const contact = siteConfig.footer.contact;
+  const { openPolicy } = usePublicPolicyDialog();
   const [form, setForm] = useState<ScheduleForm>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -328,21 +329,23 @@ export function PublicScheduleSection() {
               {copy.privacyMessage}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 font-body text-[15px] sm:text-[16px]">
-              <Link
-                href={copy.privacyHref}
-                className="underline underline-offset-2 hover:text-bronze"
+              <button
+                type="button"
+                onClick={() => openPolicy("privacy")}
+                className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-bronze"
               >
                 Privacy Policy
-              </Link>
+              </button>
               <span aria-hidden="true" className="text-bronze">
                 |
               </span>
-              <Link
-                href={copy.termsHref}
-                className="underline underline-offset-2 hover:text-bronze"
+              <button
+                type="button"
+                onClick={() => openPolicy("terms")}
+                className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-bronze"
               >
                 Terms of Use
-              </Link>
+              </button>
             </div>
           </aside>
         </div>
