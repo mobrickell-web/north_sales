@@ -1278,7 +1278,7 @@ export const siteConfig = {
 
   publicCover: {
     hero: {
-      body: "NORTH POINT SALES GROUP helps established businesses identify and implement practical improvements designed to increase annual gross sales, improve sales performance and strengthen profitability.",
+      body: "With 40 years of B2B sales experience in our DNA, we know exactly where to look to diagnose underperforming sales organizations, strengthen systems, and drive bottom-line results.",
       emphasis:
         "Maximize the potential of your existing sales team without necessarily hiring more salespeople.",
     },
@@ -1330,7 +1330,7 @@ export const siteConfig = {
       eyebrow: "THE BOUTIQUE ADVANTAGE",
       heading: "More Than Advice. Actual Implementation.",
       introduction:
-        "NORTH POINT SALES GROUP is a boutique B2B sales performance implementation firm providing personalized, hands-on support to established businesses.",
+        "Built on our founder’s 40 years in B2B sales, NORTH POINT SALES GROUP helps established businesses improve the performance of their existing sales teams, strengthen sales processes, and support sales leaders.",
       items: [
         "Direct, senior-level professional attention and accountability.",
         "Focused or comprehensive implementation engagements.",
