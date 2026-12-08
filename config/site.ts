@@ -1230,10 +1230,10 @@ export const siteConfig = {
     href: "#cta",
   },
   appointmentForm: {
-    title: "Schedule a Meeting",
+    title: "Schedule a Consultation",
     subtitle:
-      "Select a date and time for your meeting with NORTH POINT SALES GROUP.",
-    submitLabel: "Schedule Meeting",
+      "Select a date and time for your consultation with NORTH POINT SALES GROUP.",
+    submitLabel: "Schedule Consultation",
     successTitle: "Meeting Request Received",
     successMessage:
       "Thank you. We have received your meeting request and will confirm shortly.",
@@ -1283,7 +1283,7 @@ export const siteConfig = {
         "Maximize the potential of your existing sales team without necessarily hiring more salespeople.",
     },
     pillars: {
-      eyebrow: "OUR THREE PILLARS",
+      eyebrow: "THE THREE PILLARS OF SALES",
       heading: "Building a Stronger Sales Organization",
       items: [
         {
@@ -1307,7 +1307,7 @@ export const siteConfig = {
       ],
       closingTitle: "Not Every Company Needs the Same Solution.",
       closingDescription:
-        "Your organization may require improvements in just one specific area or across all three pillars. Our engagements are tailored to your individual needs.",
+        "Before recommending changes, we identify what is working, what is not working and where the greatest opportunities for improvement exist.\n\nYour company may need improvements in one specific area or across all three pillars. Our engagements are tailored to your needs.",
       closingEmphasis: "Keep What Works. Improve What Doesn't.",
     },
     opportunities: {
@@ -1322,9 +1322,9 @@ export const siteConfig = {
         "Increasing sales appears to require hiring more salespeople.",
       ],
       introduction:
-        "Discuss your sales performance challenges with one of our Sales Performance Implementation Specialists during a complimentary, private one-hour consultation.",
+        "Discuss these or other sales performance challenges privately with one of our Sales Performance Implementation Specialists during a complimentary one-hour review.",
       buttonLabel: "Schedule Your Complimentary Sales Performance Review",
-      note: "No cost. No obligation.",
+      note: "One hour. Confidential. No cost. No obligation.",
     },
     advantage: {
       eyebrow: "THE BOUTIQUE ADVANTAGE",
@@ -1368,19 +1368,35 @@ export const siteConfig = {
       heading: "Why Our Website Access Is Private",
       paragraphs: [
         "Our complete website contains proprietary sales performance methods, tools and implementation procedures.",
-        "Through a private Google Meet presentation, prospective clients can review our services, methodology and investment options before making any financial commitment.",
+        "Through a private online presentation, prospective clients can review our services, methodology and investment options before making any financial commitment.",
       ],
       loginLabel: "Authorized User Login",
       loginHref: "/login",
-      consultationLabel: "Request My Complimentary Sales Performance Review",
+      consultationLabel: "Schedule an Introductory Call",
       note: "No login is required to request a complimentary consultation.",
     },
     schedule: {
-      eyebrow: "YOUR FIRST STEP",
-      heading: "Schedule Your Complimentary One-Hour Sales Performance Review",
-      introduction:
-        "Discuss your current sales performance, identify potential areas for improvement and discover how NORTH POINT SALES GROUP may be able to help.",
-      reassurance: "Private. No cost. No obligation.",
+      eyebrow: "TWO WAYS TO GET STARTED",
+      heading: "Choose the Appointment That Best Meets Your Needs",
+      reassurance: "Private. No Cost. No Obligation.",
+      option1: {
+        title: "Introductory Consultation",
+        description:
+          "A brief conversation to ask questions, discuss specific concerns and learn how we can help your sales organization.",
+        buttonLabel: "Schedule an Introductory Consultation",
+        buttonNote: "(ONCE CLICKED, schedule a consultation form APPEARS)",
+      },
+      option2: {
+        title: "Complimentary Sales Performance Review",
+        description:
+          "A private, one-hour consultation with a Sales Performance Implementation Specialist to identify potential opportunities for improvement within your sales organization.",
+        buttonLabel: "Request Your Complimentary Sales Performance Review",
+        buttonNote: "(ONCE CLICKED THE FULL FORM APPEARS)",
+      },
+      privacyTitle: "Your Privacy Is Important to Us.",
+      privacyMessage:
+        "Your personal and business information will remain confidential and will never be sold or shared with third parties for marketing purposes. The information you provide will be used to respond to your inquiry and prepare for your private consultation.",
+      directContact: "Prefer to speak with us directly?",
       fields: {
         name: "Full Name",
         company: "Company Name",
@@ -1415,15 +1431,11 @@ export const siteConfig = {
       ],
       revenueHelp:
         "Please estimate the annual gross sales generated by your sales team rather than your company's total annual revenue.",
-      privacyTitle: "Your Privacy Is Important to Us.",
-      privacyMessage:
-        "Your personal and business information will remain confidential and will never be sold or shared with third parties for marketing purposes. The information you provide will be used to respond to your inquiry and prepare for your private consultation.",
       submitLabel: "Request My Complimentary Sales Performance Review",
       submittingLabel: "Sending request…",
       successTitle: "Request received",
       successMessage:
         "Thank you for your interest. NORTH POINT SALES GROUP will contact you regarding your complimentary sales performance review.",
-      directContact: "Prefer to speak with us directly?",
     },
     footer: {
       subline: "A DONE-WITH-YOU, DONE-FOR-YOU SYSTEM",

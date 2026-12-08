@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { CheckCircle2, LockKeyhole } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
@@ -43,6 +43,7 @@ export function PublicScheduleSection() {
   const copy = siteConfig.publicCover.schedule;
   const contact = siteConfig.footer.contact;
   const { openPolicy } = usePublicPolicyDialog();
+  const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<ScheduleForm>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +58,7 @@ export function PublicScheduleSection() {
     ) =>
       setForm((current) => ({ ...current, [field]: event.target.value }));
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.revenue || !form.teamSize) {
       setError("Please select your annual sales range and sales team size.");
@@ -109,18 +110,93 @@ export function PublicScheduleSection() {
           aria-hidden="true"
           className="mx-auto mt-5 h-1 w-16 bg-[#BD9B5A] sm:mt-6"
         />
-        <p className="mx-auto mt-6 max-w-[800px] font-body text-[15px] leading-6 sm:mt-7 sm:text-[18px] sm:leading-8">
-          {copy.introduction}
-        </p>
         <p className="mt-4 font-body text-[16px] leading-6 font-bold sm:mt-5 sm:text-[18px] sm:leading-7">
           {copy.reassurance}
         </p>
       </div>
 
-      <div className="mx-auto mt-8 w-full max-w-[715px] sm:mt-10">
-        <div>
+      <div className="mx-auto mt-10 w-full max-w-[900px] grid gap-8 sm:grid-cols-2 lg:max-w-[1100px]">
+        <div
+          className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12"
+          onClick={() => setShowForm(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setShowForm(true);
+            }
+          }}
+        >
+          <h3 className="mb-3 font-body text-[18px] leading-7 font-bold">
+            {copy.option1.title}
+          </h3>
+          <p className="mb-6 font-body text-[15px] leading-7">
+            {copy.option1.description}
+          </p>
+          <div className="flex flex-col items-start gap-2">
+            <button
+              type="button"
+              className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowForm(true);
+              }}
+            >
+              {copy.option1.buttonLabel}
+            </button>
+            <span className="text-[13px] leading-6 font-bold text-bronze">
+              {copy.option1.buttonNote}
+            </span>
+          </div>
+        </div>
+        <div
+          className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12"
+          onClick={() => setShowForm(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setShowForm(true);
+            }
+          }}
+        >
+          <h3 className="mb-3 font-body text-[18px] leading-7 font-bold">
+            {copy.option2.title}
+          </h3>
+          <p className="mb-6 font-body text-[15px] leading-7">
+            {copy.option2.description}
+          </p>
+          <div className="flex flex-col items-start gap-2">
+            <button
+              type="button"
+              className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowForm(true);
+              }}
+            >
+              {copy.option2.buttonLabel}
+            </button>
+            <span className="text-[13px] leading-6 font-bold text-bronze">
+              {copy.option2.buttonNote}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {showForm && (
+        <div className="mx-auto mt-12 w-full max-w-[715px] sm:mt-16">
+          <button
+            type="button"
+            onClick={() => setShowForm(false)}
+            className="inline-flex items-center gap-2 font-body text-[14px] leading-6 font-bold text-bronze hover:text-[#d48c27]"
+          >
+            ← Back
+          </button>
           {sent ? (
-            <div className="flex flex-col items-center gap-4 rounded-md border border-[#BD9B5A] bg-white px-6 py-12 text-center">
+            <div className="mt-8 flex flex-col items-center gap-4 rounded-md border border-[#BD9B5A] bg-white px-6 py-12 text-center">
               <CheckCircle2
                 className="size-11 text-bronze"
                 aria-hidden="true"
@@ -133,7 +209,10 @@ export function PublicScheduleSection() {
               </p>
             </div>
           ) : (
-            <form onSubmit={submit} className="flex flex-col gap-5 sm:gap-6">
+            <form
+              onSubmit={submit}
+              className="mt-8 flex flex-col gap-5 sm:gap-6"
+            >
               <div>
                 <label htmlFor="review-name" className={labelClass}>
                   {copy.fields.name} *
@@ -315,59 +394,62 @@ export function PublicScheduleSection() {
               </button>
             </form>
           )}
-
-          <aside className="mt-10 rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-7 text-center sm:px-8">
-            <LockKeyhole
-              className="mx-auto size-10 text-bronze"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <h3 className="mt-4 font-body text-[18px] leading-7 font-bold">
-              {copy.privacyTitle}
-            </h3>
-            <p className="mt-3 font-body text-[14px] leading-6 sm:text-[16px] sm:leading-7">
-              {copy.privacyMessage}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 font-body text-[15px] sm:text-[16px]">
-              <button
-                type="button"
-                onClick={() => openPolicy("privacy")}
-                className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-bronze"
-              >
-                Privacy Policy
-              </button>
-              <span aria-hidden="true" className="text-bronze">
-                |
-              </span>
-              <button
-                type="button"
-                onClick={() => openPolicy("terms")}
-                className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-bronze"
-              >
-                Terms of Use
-              </button>
-            </div>
-          </aside>
         </div>
+      )}
 
-        <div className="mt-12 border-t border-[#BD9B5A] pt-7 text-center sm:mt-16 sm:pt-8">
-          <div aria-hidden="true" className="mx-auto h-1 w-16 bg-[#BD9B5A]" />
-          <p className="mt-5 font-body text-[16px] leading-6 sm:text-[18px] sm:leading-7">
-            {copy.directContact}
-          </p>
-          <a
-            href={`tel:+1${contact.phone.replace(/\D/g, "")}`}
-            className="mt-4 inline-block font-body text-[24px] leading-tight font-bold text-primary hover:text-bronze sm:text-[27px]"
+      <aside className="mx-auto mt-16 w-full max-w-[715px] rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-7 text-center sm:mt-20 sm:px-8">
+        <LockKeyhole
+          className="mx-auto size-10 text-bronze"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <h3 className="mt-4 font-body text-[18px] leading-7 font-bold">
+          {copy.privacyTitle}
+        </h3>
+        <p className="mt-3 font-body text-[14px] leading-6 sm:text-[16px] sm:leading-7">
+          {copy.privacyMessage}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 font-body text-[15px] sm:text-[16px]">
+          <button
+            type="button"
+            onClick={() => openPolicy("privacy")}
+            className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-bronze"
           >
-            1-{contact.phone}
-          </a>
-          <a
-            href={`mailto:${contact.email}`}
-            className="mt-3 block break-all font-body text-[14px] leading-6 text-primary hover:text-bronze sm:text-[16px] sm:leading-7"
+            Privacy Policy
+          </button>
+          <span aria-hidden="true" className="text-bronze">
+            |
+          </span>
+          <button
+            type="button"
+            onClick={() => openPolicy("terms")}
+            className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2 hover:text-bronze"
           >
-            {contact.email}
-          </a>
+            Terms of Use
+          </button>
         </div>
+      </aside>
+
+      <div className="mx-auto mt-16 w-full max-w-[715px] border-t border-[#BD9B5A] pt-8 text-center sm:mt-20 sm:pt-10">
+        <div aria-hidden="true" className="mx-auto h-1 w-16 bg-[#BD9B5A]" />
+        <p className="mt-5 font-body text-[16px] leading-6 sm:text-[18px] sm:leading-7">
+          {copy.directContact}
+        </p>
+        <a
+          href={`tel:+1${contact.phone.replace(/\D/g, "")}`}
+          className="mt-4 inline-block font-body text-[24px] leading-tight font-bold text-primary hover:text-bronze sm:text-[27px]"
+        >
+          1-{contact.phone}
+        </a>
+        <a
+          href={`mailto:${contact.email}`}
+          onClick={() => {
+            window.location.href = `mailto:${contact.email}`;
+          }}
+          className="mt-3 block break-all font-body text-[14px] leading-6 text-primary underline underline-offset-2 hover:text-bronze sm:text-[16px] sm:leading-7"
+        >
+          {contact.email}
+        </a>
       </div>
     </section>
   );

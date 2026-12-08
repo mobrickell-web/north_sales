@@ -16,7 +16,9 @@ export function PublicFooterSection() {
   const links = [
     ...footer.legal,
     { label: copy.contactLabel, href: "/#public-schedule-heading" },
-    { label: access.loginLabel, href: access.loginHref },
+    ...(access.loginLabel && access.loginHref
+      ? [{ label: access.loginLabel, href: access.loginHref }]
+      : []),
   ];
 
   return (
@@ -96,12 +98,14 @@ export function PublicFooterSection() {
           <h2 className="mt-6 text-balance font-body text-[18px] leading-7 font-bold sm:mt-7 sm:text-[24px]">
             {copy.privateAccessTitle}
           </h2>
-          <Link
-            href={access.loginHref}
-            className="mx-auto mt-7 inline-flex min-h-[58px] w-full max-w-[578px] items-center justify-center rounded-[4px] bg-[#D3B171] px-5 py-3 font-secondary text-[15px] leading-6 font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0C982] sm:mt-8 sm:min-h-[70px] sm:px-6 sm:py-4 sm:text-[20px]"
-          >
-            {access.loginLabel.toUpperCase()}
-          </Link>
+          {access.loginHref && access.loginLabel ? (
+            <Link
+              href={access.loginHref}
+              className="mx-auto mt-7 inline-flex min-h-[58px] w-full max-w-[578px] items-center justify-center rounded-[4px] bg-[#D3B171] px-5 py-3 font-secondary text-[15px] leading-6 font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0C982] sm:mt-8 sm:min-h-[70px] sm:px-6 sm:py-4 sm:text-[20px]"
+            >
+              {access.loginLabel.toUpperCase()}
+            </Link>
+          ) : null}
         </div>
       </div>
     </footer>

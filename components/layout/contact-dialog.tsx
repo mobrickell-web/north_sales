@@ -86,7 +86,12 @@ export function ContactDialog({ open, onOpenChange }: ContactDialogProps) {
                 <span className="block text-[11px] font-semibold tracking-[0.08em] text-[#5C5F66] uppercase">
                   Phone
                 </span>
-                <span className="text-[#6D9EEB]">{phone}</span>
+                <a
+                  href={`tel:${phone.replace(/\D/g, "")}`}
+                  className="text-[#6D9EEB] underline underline-offset-2 hover:text-bronze"
+                >
+                  {phone}
+                </a>
               </span>
             </div>
             <div className="flex items-center gap-3 rounded-xl border border-black/10 px-4 py-3 font-body text-[14px] font-bold text-[#001528]">
@@ -95,7 +100,15 @@ export function ContactDialog({ open, onOpenChange }: ContactDialogProps) {
                 <span className="block text-[11px] font-semibold tracking-[0.08em] text-[#5C5F66] uppercase">
                   Email
                 </span>
-                <span className="block break-all">{email}</span>
+                <a
+                  href={`mailto:${email}`}
+                  onClick={() => {
+                    window.location.href = `mailto:${email}`;
+                  }}
+                  className="block break-all text-[#6D9EEB] underline underline-offset-2 hover:text-bronze"
+                >
+                  {email}
+                </a>
               </span>
             </div>
           </div>

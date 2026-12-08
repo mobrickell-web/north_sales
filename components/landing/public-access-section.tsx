@@ -39,12 +39,6 @@ export function PublicAccessSection() {
         </div>
 
         <div className="mt-6 flex w-full max-w-[840px] flex-col justify-center gap-3 sm:mt-7 sm:gap-4 md:flex-row">
-          <Link
-            href={access.loginHref}
-            className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze sm:min-h-[60px] sm:max-w-[264px] sm:px-6 sm:py-4 sm:text-[17px]"
-          >
-            {access.loginLabel}
-          </Link>
           <button
             type="button"
             onClick={openSchedule}

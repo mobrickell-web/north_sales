@@ -43,15 +43,17 @@ export function PublicSiteHeader() {
               {siteConfig.cta.labelLines[1]}
             </span>
           </button>
-          <Link
-            href={access.loginHref}
-            aria-label={access.loginLabel}
-            title={access.loginLabel}
-            className="inline-flex size-10 shrink-0 items-center justify-center border border-gold text-gold transition-colors hover:bg-gold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:h-[44px] sm:w-auto sm:px-3 sm:font-secondary sm:text-[10px] sm:leading-none sm:font-bold sm:tracking-[0.06em] sm:uppercase xl:h-[58px] xl:px-5 xl:text-[14px]"
-          >
-            <LogIn aria-hidden="true" className="size-[18px] sm:hidden" />
-            <span className="hidden sm:inline">{access.loginLabel}</span>
-          </Link>
+          {access.loginHref && access.loginLabel && (
+            <Link
+              href={access.loginHref}
+              aria-label={access.loginLabel}
+              title={access.loginLabel}
+              className="inline-flex size-10 shrink-0 items-center justify-center border border-gold text-gold transition-colors hover:bg-gold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:h-[44px] sm:w-auto sm:px-3 sm:font-secondary sm:text-[10px] sm:leading-none sm:font-bold sm:tracking-[0.06em] sm:uppercase xl:h-[58px] xl:px-5 xl:text-[14px]"
+            >
+              <LogIn aria-hidden="true" className="size-[18px] sm:hidden" />
+              <span className="hidden sm:inline">{access.loginLabel}</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>

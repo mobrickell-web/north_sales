@@ -69,7 +69,9 @@ export function HeroSection({
                   {hero.primaryCta.label}
                 </button>
               ) : null}
-              {showLoginCta ? (
+              {showLoginCta &&
+              siteConfig.publicCover.access.loginHref &&
+              siteConfig.publicCover.access.loginLabel ? (
                 <Link
                   href={siteConfig.publicCover.access.loginHref}
                   className="inline-flex min-h-[43px] w-full items-center justify-center border border-gold px-5 text-center font-secondary text-[12px] font-bold tracking-[0.06em] whitespace-normal text-gold uppercase transition-colors hover:bg-gold hover:text-[#001528] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto sm:whitespace-nowrap"
