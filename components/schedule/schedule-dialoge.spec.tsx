@@ -70,7 +70,7 @@ describe("ScheduleAppointmentDialog", () => {
     await fillValidForm(user);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Schedule Meeting",
+        name: "Schedule Consultation",
       }),
     );
 
@@ -105,7 +105,7 @@ describe("ScheduleAppointmentDialog", () => {
     await fillValidForm(user);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Schedule Meeting",
+        name: "Schedule Consultation",
       }),
     );
 

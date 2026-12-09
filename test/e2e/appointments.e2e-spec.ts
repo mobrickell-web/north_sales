@@ -117,13 +117,15 @@ test.describe("E-AP appointments and calendar links", () => {
         response.request().method() === "POST",
     );
     await page
-      .getByRole("button", { name: /Schedule a Consultation/i })
-      .first()
+      .getByRole("button", {
+        name: "Schedule an Introductory Call",
+        exact: true,
+      })
       .click();
 
     const dialog = page.getByRole("dialog");
     await expect(
-      dialog.getByRole("heading", { name: "Schedule a Meeting" }),
+      dialog.getByRole("heading", { name: "Schedule an Introductory Call" }),
     ).toBeVisible();
     await dialog.locator("#contactName").fill("E2E Prospect");
     await dialog.locator("#companyName").fill("E2E Company");
@@ -135,7 +137,7 @@ test.describe("E-AP appointments and calendar links", () => {
     await dialog.locator("#time").selectOption("9:00 AM");
     await dialog.locator("#timezone").selectOption(ET);
     await dialog.locator("#duration").selectOption("30 minutes");
-    await dialog.getByRole("button", { name: "Schedule Meeting" }).click();
+    await dialog.getByRole("button", { name: "Submit Form" }).click();
 
     const bookingResponse = await bookingResponsePromise;
     expect(bookingResponse.status()).toBe(201);

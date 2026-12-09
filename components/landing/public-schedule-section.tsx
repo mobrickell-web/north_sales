@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { CheckCircle2, LockKeyhole } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { LandingSectionNumber } from "@/components/landing/landing-section-number";
 import { AdminDropdown } from "@/components/admin/admin-dropdown";
 import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
+import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
 import { sendContactMessage } from "@/lib/contact-api";
 
 type ScheduleForm = {
@@ -52,14 +59,19 @@ function scrollToForm(panel: HTMLDivElement | null) {
   });
 }
 
+export type PublicReviewFormHandle = { open: () => void };
+
 export function PublicScheduleSection({
   sectionNumber,
+  reviewFormRef,
 }: {
   sectionNumber: number;
+  reviewFormRef: Ref<PublicReviewFormHandle>;
 }) {
   const copy = siteConfig.publicCover.schedule;
   const contact = siteConfig.footer.contact;
   const { openPolicy } = usePublicPolicyDialog();
+  const { openSchedule } = useScheduleAppointment();
   const [showForm, setShowForm] = useState(false);
   const formPanelRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<ScheduleForm>(emptyForm);
@@ -71,13 +83,15 @@ export function PublicScheduleSection({
     if (showForm) scrollToForm(formPanelRef.current);
   }, [showForm]);
 
-  const openForm = () => {
+  const openReviewForm = () => {
     if (showForm) {
       scrollToForm(formPanelRef.current);
     } else {
       setShowForm(true);
     }
   };
+
+  useImperativeHandle(reviewFormRef, () => ({ open: openReviewForm }));
 
   const update =
     (field: keyof ScheduleForm) =>
@@ -149,7 +163,7 @@ export function PublicScheduleSection({
       <div className="mx-auto mt-10 flex w-full max-w-[715px] flex-col gap-8">
         <div
           className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12"
-          onClick={openForm}
+          onClick={openSchedule}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -158,7 +172,7 @@ export function PublicScheduleSection({
               (e.key === "Enter" || e.key === " ")
             ) {
               e.preventDefault();
-              openForm();
+              openSchedule();
             }
           }}
         >
@@ -174,7 +188,7 @@ export function PublicScheduleSection({
             className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
             onClick={(e) => {
               e.stopPropagation();
-              openForm();
+              openSchedule();
             }}
           >
             {copy.option1.buttonLabel}
@@ -182,7 +196,7 @@ export function PublicScheduleSection({
         </div>
         <div
           className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12"
-          onClick={openForm}
+          onClick={openReviewForm}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -191,7 +205,7 @@ export function PublicScheduleSection({
               (e.key === "Enter" || e.key === " ")
             ) {
               e.preventDefault();
-              openForm();
+              openReviewForm();
             }
           }}
         >
@@ -207,7 +221,7 @@ export function PublicScheduleSection({
             className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
             onClick={(e) => {
               e.stopPropagation();
-              openForm();
+              openReviewForm();
             }}
           >
             {copy.option2.buttonLabel}

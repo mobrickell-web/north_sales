@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 type ScheduleAppointmentDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  introductoryCall?: boolean;
 };
 
 type FormState = {
@@ -42,8 +43,10 @@ type FieldErrors = {
 export function ScheduleAppointmentDialog({
   open,
   onOpenChange,
+  introductoryCall = false,
 }: ScheduleAppointmentDialogProps) {
   const { appointmentForm } = siteConfig;
+  const { option1, submitLabel } = siteConfig.publicCover.schedule;
   const [form, setForm] = useState<FormState>(emptyForm);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -202,10 +205,14 @@ export function ScheduleAppointmentDialog({
             <>
               <div className="mb-6 pr-8">
                 <Dialog.Title className="font-body text-[18px] font-extrabold tracking-wide text-[#001528] uppercase sm:text-[20px]">
-                  {appointmentForm.title}
+                  {introductoryCall
+                    ? option1.buttonLabel
+                    : appointmentForm.title}
                 </Dialog.Title>
                 <Dialog.Description className="mt-2 font-body text-[14px] leading-relaxed text-[#5C5F66]">
-                  {appointmentForm.subtitle}
+                  {introductoryCall
+                    ? option1.dialogSubtitle
+                    : appointmentForm.subtitle}
                 </Dialog.Description>
               </div>
 
@@ -425,7 +432,11 @@ export function ScheduleAppointmentDialog({
                   disabled={submitting}
                   className="mt-2 inline-flex h-[48px] w-full cursor-pointer items-center justify-center bg-[#b17411] px-6 font-secondary text-[14px] font-bold tracking-[0.14em] text-white uppercase shadow-sm transition-colors hover:bg-[#8f5d0e] focus:outline-none focus:ring-2 focus:ring-[#b17411]/40 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {submitting ? "Sending…" : appointmentForm.submitLabel}
+                  {submitting
+                    ? "Sending…"
+                    : introductoryCall
+                      ? submitLabel
+                      : appointmentForm.submitLabel}
                 </button>
               </form>
             </>

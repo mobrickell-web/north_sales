@@ -21,8 +21,10 @@ const ScheduleAppointmentContext =
 
 export function ScheduleAppointmentProvider({
   children,
+  introductoryCall = false,
 }: {
   children: React.ReactNode;
+  introductoryCall?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -39,6 +41,7 @@ export function ScheduleAppointmentProvider({
       {children}
       <ScheduleAppointmentDialog
         open={open}
+        introductoryCall={introductoryCall}
         onOpenChange={(next) => (next ? openSchedule() : closeSchedule())}
       />
     </ScheduleAppointmentContext.Provider>
