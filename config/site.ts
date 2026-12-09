@@ -1384,14 +1384,12 @@ export const siteConfig = {
         description:
           "A brief conversation to ask questions, discuss specific concerns and learn how we can help your sales organization.",
         buttonLabel: "Schedule an Introductory Consultation",
-        buttonNote: "(ONCE CLICKED, schedule a consultation form APPEARS)",
       },
       option2: {
         title: "Complimentary Sales Performance Review",
         description:
           "A private, one-hour consultation with a Sales Performance Implementation Specialist to identify potential opportunities for improvement within your sales organization.",
         buttonLabel: "Request Your Complimentary Sales Performance Review",
-        buttonNote: "(ONCE CLICKED THE FULL FORM APPEARS)",
       },
       privacyTitle: "Your Privacy Is Important to Us.",
       privacyMessage:

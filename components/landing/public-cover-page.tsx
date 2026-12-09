@@ -27,13 +27,13 @@ function PublicCoverContent() {
           bodyOverride={siteConfig.publicCover.hero.body}
           bodyEmphasis={siteConfig.publicCover.hero.emphasis}
         />
-        <PublicPillarsSection />
-        <PublicOpportunitiesSection />
-        <PublicAdvantageSection />
-        <PublicCommunitySection />
-        <PublicIndustrySection />
-        <PublicAccessSection />
-        <PublicScheduleSection />
+        <PublicPillarsSection sectionNumber={2} />
+        <PublicOpportunitiesSection sectionNumber={3} />
+        <PublicAdvantageSection sectionNumber={4} />
+        <PublicCommunitySection sectionNumber={5} />
+        <PublicIndustrySection sectionNumber={6} />
+        <PublicAccessSection sectionNumber={7} />
+        <PublicScheduleSection sectionNumber={8} />
       </main>
       <PublicFooterSection />
       <ScrollToTop />

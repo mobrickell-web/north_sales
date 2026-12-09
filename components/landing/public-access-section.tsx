@@ -1,12 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 
 import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
 import { siteConfig } from "@/config/site";
+import { LandingSectionNumber } from "@/components/landing/landing-section-number";
 
-export function PublicAccessSection() {
+export function PublicAccessSection({
+  sectionNumber,
+}: {
+  sectionNumber: number;
+}) {
   const { openSchedule } = useScheduleAppointment();
   const { access } = siteConfig.publicCover;
 
@@ -15,7 +19,8 @@ export function PublicAccessSection() {
       aria-labelledby="public-access-heading"
       className="bg-white px-2 py-2 text-primary sm:px-5 sm:py-5"
     >
-      <div className="flex flex-col items-center justify-center border border-[#BD9B5A] px-4 py-10 text-center sm:min-h-[620px] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+      <div className="relative flex flex-col items-center justify-center border border-[#BD9B5A] px-4 py-10 text-center sm:min-h-[620px] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+        <LandingSectionNumber number={sectionNumber} />
         <LockKeyhole
           aria-hidden="true"
           className="size-11 text-bronze sm:size-12"

@@ -1,15 +1,21 @@
 import { Check } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { LandingSectionNumber } from "@/components/landing/landing-section-number";
 
-export function PublicAdvantageSection() {
+export function PublicAdvantageSection({
+  sectionNumber,
+}: {
+  sectionNumber: number;
+}) {
   const { advantage } = siteConfig.publicCover;
 
   return (
     <section
       aria-labelledby="public-advantage-heading"
-      className="w-full bg-background px-4 py-10 text-primary sm:px-8 sm:py-16 lg:py-20"
+      className="relative w-full bg-background px-4 pt-14 pb-10 text-primary sm:px-8 sm:py-16 lg:py-20"
     >
+      <LandingSectionNumber number={sectionNumber} />
       <div className="mx-auto w-full max-w-[900px] text-center">
         <p className="font-secondary text-xs font-bold tracking-[0.16em] text-bronze uppercase sm:text-sm">
           {advantage.eyebrow}

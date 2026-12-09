@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, LockKeyhole } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { LandingSectionNumber } from "@/components/landing/landing-section-number";
 import { AdminDropdown } from "@/components/admin/admin-dropdown";
 import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
 import { sendContactMessage } from "@/lib/contact-api";
@@ -39,15 +40,44 @@ const labelClass =
 const dropdownButtonClass =
   "h-[56px] rounded-[4px] border-[#AAB5C0] px-4 text-[16px] font-body font-normal text-primary hover:border-bronze focus:border-bronze focus:ring-bronze/20";
 
-export function PublicScheduleSection() {
+function scrollToForm(panel: HTMLDivElement | null) {
+  if (!panel) return;
+
+  panel.focus({ preventScroll: true });
+  panel.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+    block: "start",
+  });
+}
+
+export function PublicScheduleSection({
+  sectionNumber,
+}: {
+  sectionNumber: number;
+}) {
   const copy = siteConfig.publicCover.schedule;
   const contact = siteConfig.footer.contact;
   const { openPolicy } = usePublicPolicyDialog();
   const [showForm, setShowForm] = useState(false);
+  const formPanelRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<ScheduleForm>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (showForm) scrollToForm(formPanelRef.current);
+  }, [showForm]);
+
+  const openForm = () => {
+    if (showForm) {
+      scrollToForm(formPanelRef.current);
+    } else {
+      setShowForm(true);
+    }
+  };
 
   const update =
     (field: keyof ScheduleForm) =>
@@ -94,8 +124,9 @@ export function PublicScheduleSection() {
   return (
     <section
       aria-labelledby="public-schedule-heading"
-      className="bg-[#F5F2EC] px-4 py-10 text-primary sm:px-6 sm:py-16 lg:px-8 lg:py-24"
+      className="relative bg-[#F5F2EC] px-4 pt-14 pb-10 text-primary sm:px-6 sm:py-16 lg:px-8 lg:py-24"
     >
+      <LandingSectionNumber number={sectionNumber} />
       <div className="mx-auto w-full max-w-[900px] text-center">
         <p className="font-secondary text-xs font-bold tracking-[0.16em] text-bronze uppercase sm:text-sm">
           {copy.eyebrow}
@@ -115,79 +146,81 @@ export function PublicScheduleSection() {
         </p>
       </div>
 
-      <div className="mx-auto mt-10 w-full max-w-[900px] grid gap-8 sm:grid-cols-2 lg:max-w-[1100px]">
+      <div className="mx-auto mt-10 flex w-full max-w-[715px] flex-col gap-8">
         <div
           className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12"
-          onClick={() => setShowForm(true)}
+          onClick={openForm}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
+            if (
+              e.target === e.currentTarget &&
+              (e.key === "Enter" || e.key === " ")
+            ) {
               e.preventDefault();
-              setShowForm(true);
+              openForm();
             }
           }}
         >
           <h3 className="mb-3 font-body text-[18px] leading-7 font-bold">
+            <span className="mb-1 block text-sm text-bronze">Option 1</span>
             {copy.option1.title}
           </h3>
           <p className="mb-6 font-body text-[15px] leading-7">
             {copy.option1.description}
           </p>
-          <div className="flex flex-col items-start gap-2">
-            <button
-              type="button"
-              className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowForm(true);
-              }}
-            >
-              {copy.option1.buttonLabel}
-            </button>
-            <span className="text-[13px] leading-6 font-bold text-bronze">
-              {copy.option1.buttonNote}
-            </span>
-          </div>
+          <button
+            type="button"
+            className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
+            onClick={(e) => {
+              e.stopPropagation();
+              openForm();
+            }}
+          >
+            {copy.option1.buttonLabel}
+          </button>
         </div>
         <div
           className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12"
-          onClick={() => setShowForm(true)}
+          onClick={openForm}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
+            if (
+              e.target === e.currentTarget &&
+              (e.key === "Enter" || e.key === " ")
+            ) {
               e.preventDefault();
-              setShowForm(true);
+              openForm();
             }
           }}
         >
           <h3 className="mb-3 font-body text-[18px] leading-7 font-bold">
+            <span className="mb-1 block text-sm text-bronze">Option 2</span>
             {copy.option2.title}
           </h3>
           <p className="mb-6 font-body text-[15px] leading-7">
             {copy.option2.description}
           </p>
-          <div className="flex flex-col items-start gap-2">
-            <button
-              type="button"
-              className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowForm(true);
-              }}
-            >
-              {copy.option2.buttonLabel}
-            </button>
-            <span className="text-[13px] leading-6 font-bold text-bronze">
-              {copy.option2.buttonNote}
-            </span>
-          </div>
+          <button
+            type="button"
+            className="inline-flex min-h-[56px] items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
+            onClick={(e) => {
+              e.stopPropagation();
+              openForm();
+            }}
+          >
+            {copy.option2.buttonLabel}
+          </button>
         </div>
       </div>
 
       {showForm && (
-        <div className="mx-auto mt-12 w-full max-w-[715px] sm:mt-16">
+        <div
+          ref={formPanelRef}
+          tabIndex={-1}
+          className="mx-auto mt-12 w-full max-w-[715px] scroll-mt-28 sm:mt-16 xl:scroll-mt-32"
+        >
           <button
             type="button"
             onClick={() => setShowForm(false)}

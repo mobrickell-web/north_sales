@@ -1,15 +1,21 @@
 import { Check } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { LandingSectionNumber } from "@/components/landing/landing-section-number";
 
-export function PublicIndustrySection() {
+export function PublicIndustrySection({
+  sectionNumber,
+}: {
+  sectionNumber: number;
+}) {
   const { industry } = siteConfig.publicCover;
 
   return (
     <section
       aria-labelledby="public-industry-heading"
-      className="w-full bg-[#F5F2EC] px-4 py-10 text-primary sm:px-8 sm:py-16 lg:py-20"
+      className="relative w-full bg-[#F5F2EC] px-4 pt-14 pb-10 text-primary sm:px-8 sm:pt-24 sm:pb-16 lg:py-20"
     >
+      <LandingSectionNumber number={sectionNumber} />
       <div className="mx-auto w-full max-w-[900px] text-center">
         <h2
           id="public-industry-heading"

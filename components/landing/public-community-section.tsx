@@ -1,8 +1,13 @@
 import { ShieldCheck } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { LandingSectionNumber } from "@/components/landing/landing-section-number";
 
-export function PublicCommunitySection() {
+export function PublicCommunitySection({
+  sectionNumber,
+}: {
+  sectionNumber: number;
+}) {
   const { community } = siteConfig.publicCover;
 
   return (
@@ -11,7 +16,8 @@ export function PublicCommunitySection() {
       className="bg-white px-2 py-2 sm:px-5 sm:py-5"
     >
       <div className="border-2 border-[#BD9B5A] bg-primary p-[2px] sm:border-[3px]">
-        <div className="flex flex-col items-center justify-center border border-[#BD9B5A] bg-primary px-4 py-10 text-center text-white sm:min-h-[510px] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+        <div className="relative flex flex-col items-center justify-center border border-[#BD9B5A] bg-primary px-4 py-10 text-center text-white sm:min-h-[510px] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+          <LandingSectionNumber number={sectionNumber} onDark />
           <ShieldCheck
             aria-hidden="true"
             className="size-11 text-[#EFC778] sm:size-16"
