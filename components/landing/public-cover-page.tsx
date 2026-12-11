@@ -32,6 +32,7 @@ function PublicCoverContent() {
           showLoginCta
           bodyOverride={siteConfig.publicCover.hero.body}
           bodyEmphasis={siteConfig.publicCover.hero.emphasis}
+          primaryCtaLabel={siteConfig.publicCover.hero.ctaLabel}
         />
         <PublicPillarsSection sectionNumber={2} />
         <PublicOpportunitiesSection

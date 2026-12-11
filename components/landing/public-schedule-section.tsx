@@ -176,10 +176,12 @@ export function PublicScheduleSection({
             }
           }}
         >
-          <h3 className="mb-3 font-body text-[18px] leading-7 font-bold">
-            <span className="mb-1 block text-sm text-bronze">Option 1</span>
-            {copy.option1.title}
+          <h3 className="mb-2 font-body text-[18px] leading-7 font-bold">
+            {copy.option1.label}
           </h3>
+          <p className="mb-3 font-body text-[15px] leading-6 font-bold text-bronze">
+            {copy.option1.duration}
+          </p>
           <p className="mb-6 font-body text-[15px] leading-7">
             {copy.option1.description}
           </p>
@@ -209,10 +211,12 @@ export function PublicScheduleSection({
             }
           }}
         >
-          <h3 className="mb-3 font-body text-[18px] leading-7 font-bold">
-            <span className="mb-1 block text-sm text-bronze">Option 2</span>
-            {copy.option2.title}
+          <h3 className="mb-2 font-body text-[18px] leading-7 font-bold">
+            {copy.option2.label}
           </h3>
+          <p className="mb-3 font-body text-[15px] leading-6 font-bold text-bronze">
+            {copy.option2.duration}
+          </p>
           <p className="mb-6 font-body text-[15px] leading-7">
             {copy.option2.description}
           </p>
@@ -226,6 +230,9 @@ export function PublicScheduleSection({
           >
             {copy.option2.buttonLabel}
           </button>
+          <p className="mt-4 font-body text-[14px] leading-6 sm:text-[15px]">
+            {copy.option2.note}
+          </p>
         </div>
       </div>
 

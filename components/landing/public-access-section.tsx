@@ -52,9 +52,6 @@ export function PublicAccessSection({
             {access.consultationLabel}
           </button>
         </div>
-        <p className="mt-4 font-body text-[13px] leading-5 text-primary sm:text-base sm:leading-6">
-          {access.note}
-        </p>
       </div>
     </section>
   );

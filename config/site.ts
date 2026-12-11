@@ -1278,7 +1278,9 @@ export const siteConfig = {
 
   publicCover: {
     hero: {
-      body: "With 40 years of B2B sales experience in our DNA, we know exactly where to look to diagnose underperforming sales organizations, strengthen systems, and drive bottom-line results.",
+      body: "With 40 years of B2B sales experience in our DNA, we know exactly what questions to ask and where to look to diagnose underperforming sales organizations, strengthen systems, and drive bottom-line results.",
+      ctaLabel: "Schedule an Introductory Call",
+      headerCtaLines: ["Schedule an", "Introductory Call"] as const,
       emphasis:
         "Maximize the potential of your existing sales team without necessarily hiring more salespeople.",
     },
@@ -1322,9 +1324,9 @@ export const siteConfig = {
         "Increasing sales appears to require hiring more salespeople.",
       ],
       introduction:
-        "Discuss these or other sales performance challenges privately with one of our Sales Performance Implementation Specialists during a complimentary one-hour review.",
+        "Discuss these or other sales performance challenges privately with one of our Sales Performance Implementation Specialists during a complimentary 30-minute review.",
       buttonLabel: "Schedule Your Complimentary Sales Performance Review",
-      note: "One hour. Confidential. No cost. No obligation.",
+      note: "30 minutes. Confidential. No cost. No obligation.",
     },
     advantage: {
       eyebrow: "THE BOUTIQUE ADVANTAGE",
@@ -1373,29 +1375,33 @@ export const siteConfig = {
       loginLabel: "Authorized User Login",
       loginHref: "/login",
       consultationLabel: "Schedule an Introductory Call",
-      note: "No login is required to request a complimentary consultation.",
     },
     schedule: {
       eyebrow: "TWO WAYS TO GET STARTED",
       heading: "Choose the Appointment That Best Meets Your Needs",
       reassurance: "Private. No Cost. No Obligation.",
       option1: {
+        label: "OPTION 1 – INTRODUCTORY CALL",
         title: "Introductory Call",
+        duration: "15 Minutes",
         description:
-          "A brief conversation to ask questions, discuss specific concerns, and learn how we can help your sales organization improve its bottom-line profits.",
+          "A brief conversation to ask questions, discuss your concerns and learn how we may be able to help your sales organization.",
         buttonLabel: "Schedule an Introductory Call",
         dialogSubtitle:
           "Select a date and time for your introductory call with NORTH POINT SALES GROUP.",
       },
       option2: {
+        label: "OPTION 2 – COMPLIMENTARY SALES PERFORMANCE REVIEW",
         title: "Complimentary Sales Performance Review",
+        duration: "30 Minutes",
         description:
-          "A private, one-hour consultation with a Sales Performance Implementation Specialist to identify potential opportunities for improvement within your sales organization.",
-        buttonLabel: "Get A Complimentary Sales Performance Review",
+          "A private review with a Sales Performance Implementation Specialist to identify opportunities to improve sales performance, strengthen sales systems and better support sales leadership.",
+        buttonLabel: "Schedule Your Complimentary Sales Performance Review",
+        note: "Confidential. No Cost. No Obligation.",
       },
       privacyTitle: "Your Privacy Is Important to Us.",
       privacyMessage:
-        "Your personal and business information will remain confidential and will never be sold or shared with third parties for marketing purposes. The information you provide will be used to respond to your inquiry and prepare for your private consultation.",
+        "Your personal and business information will remain confidential and will never be sold or shared with third parties for marketing purposes. The information you provide will be used to respond to your inquiry and help us prepare for our discussion.",
       directContact: "Prefer to speak with us directly?",
       fields: {
         name: "Full Name",

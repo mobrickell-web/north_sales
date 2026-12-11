@@ -15,7 +15,10 @@ export function HeroSection({
   bodyOverride,
   bodyEmphasis,
   imageOverride,
+  primaryCtaLabel,
 }: {
+  /** Override the primary CTA label (e.g. public cover page). */
+  primaryCtaLabel?: string;
   /** Hide Schedule a Consultation (e.g. signed-in private site). */
   hidePrimaryCta?: boolean;
   hideSecondaryCta?: boolean;
@@ -66,7 +69,7 @@ export function HeroSection({
                   onClick={openSchedule}
                   className="inline-flex min-h-[43px] w-full cursor-pointer items-center justify-center bg-bronze px-5 text-center font-secondary text-[12px] font-bold tracking-[0.06em] whitespace-normal text-white uppercase sm:w-auto sm:whitespace-nowrap"
                 >
-                  {hero.primaryCta.label}
+                  {primaryCtaLabel ?? hero.primaryCta.label}
                 </button>
               ) : null}
               {showLoginCta &&
