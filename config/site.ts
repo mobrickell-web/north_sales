@@ -1278,6 +1278,10 @@ export const siteConfig = {
 
   publicCover: {
     hero: {
+      titleLines: [
+        "Strengthen Your Sales Organization",
+        "for Better Bottom-Line Results",
+      ] as const,
       body: "With 40 years of B2B sales experience in our DNA, we know exactly what questions to ask and where to look to diagnose underperforming sales organizations, strengthen systems, and drive bottom-line results.",
       ctaLabel: "Schedule an Introductory Call",
       headerCtaLines: ["Schedule an", "Introductory Call"] as const,
@@ -1331,8 +1335,9 @@ export const siteConfig = {
     advantage: {
       eyebrow: "THE BOUTIQUE ADVANTAGE",
       heading: "More Than Advice. Actual Implementation.",
+      founderLink: "Built on our founder’s 40 years in B2B sales",
       introduction:
-        "Built on our founder’s 40 years in B2B sales, NORTH POINT SALES GROUP helps established businesses improve the performance of their existing sales teams, strengthen sales processes, and support sales leaders.",
+        ", NORTH POINT SALES GROUP helps established businesses improve the performance of their existing sales teams, strengthen sales processes, and support sales leaders.",
       items: [
         "Direct, senior-level professional attention and accountability.",
         "Focused or comprehensive implementation engagements.",
@@ -1344,6 +1349,7 @@ export const siteConfig = {
         "Engagement scope, duration and cost are established in writing before any financial commitment.",
     },
     community: {
+      eyebrow: "Our Commitment",
       title: "Our Commitment to Performance & Accountability",
       paragraphs: [
         "Every engagement is structured around clearly defined objectives, measurable performance indicators and mutual accountability.",
@@ -1354,11 +1360,13 @@ export const siteConfig = {
         "Defined Objectives. Measurable Progress. Direct Accountability.",
     },
     industry: {
-      heading: "You Know Your Industry.\nOur Expertise Is the Sales Process.",
+      eyebrow: "Our Expertise",
+      heading: "You Know Your Industry.\nOur Expertise Is Sales Performance.",
       paragraphs: [
-        "We do not need to know how to manufacture your products or deliver your services to help optimize the performance of your sales organization.",
-        "Regardless of industry, successful B2B sales organizations share common fundamentals, including prospecting, presentations, follow-up, pipeline management, closing sales, customer retention and sales leadership.",
-        "Your organization provides the industry, product and customer knowledge. We provide the expertise to identify and implement improvements in how your sales organization operates and performs.",
+        "We don't need to know how to manufacture your products or deliver your services to help optimize the performance of your sales organization.",
+        "Regardless of industry, successful B2B sales organizations share common fundamentals, including prospecting, presentations, follow-up, pipeline management, closing sales, customer retention, and sales leadership.",
+        "With 40 years of B2B sales leadership and execution experience, we know exactly what questions to ask and where to look to identify opportunities for improvement.",
+        "You bring the industry, product, and customer knowledge. We bring the sales performance expertise and hands-on implementation to help your existing sales force achieve better results.",
       ],
       closingLines: [
         "Your Industry Expertise. Our Sales Performance Expertise.",
@@ -1372,7 +1380,7 @@ export const siteConfig = {
         "Our complete website contains proprietary sales performance methods, tools and implementation procedures.",
         "Through a private online presentation, prospective clients can review our services, methodology and investment options before making any financial commitment.",
       ],
-      loginLabel: "Authorized User Login",
+      loginLabel: "Existing User Login",
       loginHref: "/login",
       consultationLabel: "Schedule an Introductory Call",
     },

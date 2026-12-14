@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { LandingSectionNumber } from "@/components/landing/landing-section-number";
+import { MeetTheFounderDialog } from "@/components/landing/meet-the-founder-dialog";
 
 export function PublicAdvantageSection({
   sectionNumber,
@@ -12,6 +13,7 @@ export function PublicAdvantageSection({
 
   return (
     <section
+      id="boutique-advantage"
       aria-labelledby="public-advantage-heading"
       className="relative w-full bg-background px-4 pt-14 pb-10 text-primary sm:px-8 sm:py-16 lg:py-20"
     >
@@ -32,6 +34,16 @@ export function PublicAdvantageSection({
         />
 
         <p className="mx-auto mt-6 max-w-[825px] font-body text-[15px] leading-6 text-primary sm:mt-7 sm:text-[18px] sm:leading-8">
+          <MeetTheFounderDialog
+            trigger={
+              <button
+                type="button"
+                className="cursor-pointer text-bronze underline underline-offset-2 hover:text-primary"
+              >
+                {advantage.founderLink}
+              </button>
+            }
+          />
           {advantage.introduction}
         </p>
 

@@ -6,6 +6,17 @@ import { LockKeyhole } from "lucide-react";
 import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
 import { siteConfig } from "@/config/site";
 
+const quickLinks = [
+  ["Three Pillars of Sales", "three-pillars"],
+  ["Our Expertise", "our-expertise"],
+  ["Six Common Sales Performance Challenges", "sales-challenges"],
+  ["Why Our Website Is Private", "private-website-access"],
+  ["The Boutique Advantage", "boutique-advantage"],
+  ["Two Ways to Get Started", "getting-started"],
+  ["Our Commitment", "our-commitment"],
+  ["FAQs", "faqs"],
+] as const;
+
 export function PublicFooterSection() {
   const { footer, publicCover, name } = siteConfig;
   const { openPolicy } = usePublicPolicyDialog();
@@ -15,7 +26,7 @@ export function PublicFooterSection() {
 
   const links = [
     ...footer.legal,
-    { label: copy.contactLabel, href: "/#public-schedule-heading" },
+    { label: copy.contactLabel, href: "/#getting-started" },
     ...(access.loginLabel && access.loginHref
       ? [{ label: access.loginLabel, href: access.loginHref }]
       : []),
@@ -38,6 +49,35 @@ export function PublicFooterSection() {
         <p className="mt-7 text-balance font-body text-[13px] leading-6 sm:text-[15px] lg:text-[16px]">
           {copy.serviceLine}
         </p>
+        <nav
+          aria-labelledby="public-footer-quick-links"
+          className="mt-6 font-body text-sm sm:text-base"
+        >
+          <h2
+            id="public-footer-quick-links"
+            className="font-bold text-[#F0C982]"
+          >
+            Quick Links
+          </h2>
+          <Link
+            href="/#top"
+            className="mt-2 inline-block underline underline-offset-2 hover:text-[#F0C982]"
+          >
+            Back to Top
+          </Link>
+          <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left">
+            {quickLinks.map(([label, id]) => (
+              <li key={id}>
+                <Link
+                  href={`/#${id}`}
+                  className="underline underline-offset-2 hover:text-[#F0C982]"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <p className="mt-5 font-body text-[15px] leading-6 sm:text-[18px]">
           {footer.contact.location}
         </p>

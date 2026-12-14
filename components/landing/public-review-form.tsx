@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  type Ref,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
-import { CheckCircle2 } from "lucide-react";
+import { type Ref, useImperativeHandle, useRef, useState } from "react";
+import { CheckCircle2, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
 
 import { siteConfig } from "@/config/site";
-import { AdminDropdown } from "@/components/admin/admin-dropdown";
 import { sendContactMessage } from "@/lib/contact-api";
 
 type ScheduleForm = {
@@ -41,20 +35,6 @@ const controlClass =
   "w-full rounded-[4px] border border-[#AAB5C0] bg-white px-4 py-3.5 font-body text-[16px] leading-7 text-primary outline-none transition focus:border-bronze focus:ring-2 focus:ring-bronze/20 placeholder:text-[#677586]";
 const labelClass =
   "mb-2 block font-body text-[16px] leading-6 font-bold text-primary";
-const dropdownButtonClass =
-  "h-[56px] rounded-[4px] border-[#AAB5C0] px-4 text-[16px] font-body font-normal text-primary hover:border-bronze focus:border-bronze focus:ring-bronze/20";
-
-function scrollToForm(panel: HTMLDivElement | null) {
-  if (!panel) return;
-
-  panel.focus({ preventScroll: true });
-  panel.scrollIntoView({
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "instant"
-      : "smooth",
-    block: "start",
-  });
-}
 
 export type PublicReviewFormHandle = { open: () => void };
 
@@ -67,25 +47,21 @@ export function PublicReviewForm({
 }) {
   const copy = siteConfig.publicCover.schedule;
   const [showForm, setShowForm] = useState(false);
-  const formPanelRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   const [form, setForm] = useState<ScheduleForm>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
-  useEffect(() => {
-    if (showForm) scrollToForm(formPanelRef.current);
-  }, [showForm]);
-
-  const openReviewForm = () => {
-    if (showForm) {
-      scrollToForm(formPanelRef.current);
-    } else {
+  useImperativeHandle(reviewFormRef, () => ({
+    open: () => {
+      openerRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
       setShowForm(true);
-    }
-  };
-
-  useImperativeHandle(reviewFormRef, () => ({ open: openReviewForm }));
+    },
+  }));
 
   const update =
     (field: keyof ScheduleForm) =>
@@ -129,209 +105,226 @@ export function PublicReviewForm({
     }
   };
 
-  if (!showForm) return null;
   return (
-    <div
-      ref={formPanelRef}
-      tabIndex={-1}
-      className="mx-auto mt-12 w-full max-w-[715px] scroll-mt-28 sm:mt-16 xl:scroll-mt-32"
-    >
-      <button
-        type="button"
-        onClick={() => setShowForm(false)}
-        className="inline-flex items-center gap-2 font-body text-[14px] leading-6 font-bold text-bronze hover:text-[#d48c27]"
-      >
-        ← Back
-      </button>
-      {sent ? (
-        <div className="mt-8 flex flex-col items-center gap-4 rounded-md border border-[#BD9B5A] bg-white px-6 py-12 text-center">
-          <CheckCircle2 className="size-11 text-bronze" aria-hidden="true" />
-          <h3 className="font-body text-xl font-bold">{copy.successTitle}</h3>
-          <p className="font-body text-base leading-7">{copy.successMessage}</p>
-        </div>
-      ) : (
-        <form onSubmit={submit} className="mt-8 flex flex-col gap-5 sm:gap-6">
-          <div>
-            <label htmlFor={`${idPrefix}-name`} className={labelClass}>
-              {copy.fields.name} *
-            </label>
-            <input
-              id={`${idPrefix}-name`}
-              name="name"
-              autoComplete="name"
-              maxLength={150}
-              required
-              value={form.name}
-              onChange={update("name")}
-              className={controlClass}
-              placeholder="Full name"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-company`} className={labelClass}>
-              {copy.fields.company} *
-            </label>
-            <input
-              id={`${idPrefix}-company`}
-              name="company"
-              autoComplete="organization"
-              maxLength={150}
-              required
-              value={form.company}
-              onChange={update("company")}
-              className={controlClass}
-              placeholder="Company name"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-title`} className={labelClass}>
-              {copy.fields.title} *
-            </label>
-            <input
-              id={`${idPrefix}-title`}
-              name="title"
-              maxLength={150}
-              required
-              value={form.title}
-              onChange={update("title")}
-              className={controlClass}
-              placeholder="Position or title"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-website`} className={labelClass}>
-              {copy.fields.website}{" "}
-              <span className="font-normal">(Optional)</span>
-            </label>
-            <input
-              id={`${idPrefix}-website`}
-              name="website"
-              maxLength={255}
-              value={form.website}
-              onChange={update("website")}
-              className={controlClass}
-              placeholder="www.yourcompany.com"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-email`} className={labelClass}>
-              {copy.fields.email} *
-            </label>
-            <input
-              id={`${idPrefix}-email`}
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={255}
-              required
-              value={form.email}
-              onChange={update("email")}
-              className={controlClass}
-              placeholder="Business email"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-phone`} className={labelClass}>
-              {copy.fields.phone} *
-            </label>
-            <input
-              id={`${idPrefix}-phone`}
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              maxLength={50}
-              required
-              value={form.phone}
-              onChange={update("phone")}
-              className={controlClass}
-              placeholder="Telephone number"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-revenue`} className={labelClass}>
-              {copy.fields.revenue} *
-            </label>
-            <AdminDropdown
-              value={form.revenue}
-              onChange={(revenue) =>
-                setForm((current) => ({ ...current, revenue }))
-              }
-              options={[
-                {
-                  value: "",
-                  label: "Select annual sales revenue range",
-                  disabled: true,
-                },
-                ...copy.revenueOptions,
-              ]}
-              placeholder="Select annual sales revenue range"
-              ariaLabel={copy.fields.revenue}
-              buttonClassName={dropdownButtonClass}
-              menuClassName="rounded-[4px] border-[#AAB5C0]"
-              optionHoverClassName="hover:bg-[#001528] hover:text-white"
-            />
-            <p className="mt-2 font-body text-[13px] leading-5 text-[#40546A] sm:text-sm sm:leading-6">
-              {copy.revenueHelp}
-            </p>
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-team-size`} className={labelClass}>
-              {copy.fields.teamSize} *
-            </label>
-            <AdminDropdown
-              value={form.teamSize}
-              onChange={(teamSize) =>
-                setForm((current) => ({ ...current, teamSize }))
-              }
-              options={[
-                {
-                  value: "",
-                  label: "Select sales team size",
-                  disabled: true,
-                },
-                ...copy.teamSizeOptions,
-              ]}
-              placeholder="Select sales team size"
-              ariaLabel={copy.fields.teamSize}
-              buttonClassName={dropdownButtonClass}
-              menuClassName="rounded-[4px] border-[#AAB5C0]"
-              optionHoverClassName="hover:bg-[#001528] hover:text-white"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-objectives`} className={labelClass}>
-              {copy.fields.objectives}{" "}
-              <span className="font-normal">(Optional)</span>
-            </label>
-            <textarea
-              id={`${idPrefix}-objectives`}
-              name="objectives"
-              rows={5}
-              maxLength={4000}
-              value={form.objectives}
-              onChange={update("objectives")}
-              className={`${controlClass} h-[150px] resize-none sm:h-[170px]`}
-              placeholder="Briefly describe your objectives or challenges."
-            />
-          </div>
-
-          {error ? (
-            <p
-              role="alert"
-              className="rounded border border-red-300 bg-red-50 px-4 py-3 font-body text-sm text-red-800"
-            >
-              {error}
-            </p>
-          ) : null}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex min-h-[56px] w-full cursor-pointer items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 text-center font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:cursor-wait disabled:opacity-70 sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
+    <Dialog.Root open={showForm} onOpenChange={setShowForm}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/60" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            if (event.currentTarget instanceof HTMLElement)
+              event.currentTarget.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            openerRef.current?.focus({ preventScroll: true });
+          }}
+          className="fixed top-1/2 left-1/2 z-[101] max-h-[90dvh] w-[calc(100%-2rem)] max-w-[715px] -translate-1/2 overflow-y-auto overscroll-contain rounded-xl bg-white p-5 text-primary shadow-2xl sm:p-8"
+        >
+          <Dialog.Title className="pr-8 font-heading text-xl font-bold sm:text-2xl">
+            {copy.option2.title}
+          </Dialog.Title>
+          <Dialog.Close
+            aria-label="Close"
+            className="absolute top-4 right-4 cursor-pointer rounded p-1 hover:bg-muted"
           >
-            {submitting ? copy.submittingLabel : copy.submitLabel}
-          </button>
-        </form>
-      )}
-    </div>
+            <X aria-hidden="true" className="size-5" />
+          </Dialog.Close>
+          {sent ? (
+            <div className="mt-8 flex flex-col items-center gap-4 rounded-md border border-[#BD9B5A] bg-white px-6 py-12 text-center">
+              <CheckCircle2
+                className="size-11 text-bronze"
+                aria-hidden="true"
+              />
+              <h3 className="font-body text-xl font-bold">
+                {copy.successTitle}
+              </h3>
+              <p className="font-body text-base leading-7">
+                {copy.successMessage}
+              </p>
+            </div>
+          ) : (
+            <form
+              onSubmit={submit}
+              className="mt-8 flex flex-col gap-5 sm:gap-6"
+            >
+              <div>
+                <label htmlFor={`${idPrefix}-name`} className={labelClass}>
+                  {copy.fields.name} *
+                </label>
+                <input
+                  id={`${idPrefix}-name`}
+                  name="name"
+                  autoComplete="name"
+                  maxLength={150}
+                  required
+                  value={form.name}
+                  onChange={update("name")}
+                  className={controlClass}
+                  placeholder="Full name"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-company`} className={labelClass}>
+                  {copy.fields.company} *
+                </label>
+                <input
+                  id={`${idPrefix}-company`}
+                  name="company"
+                  autoComplete="organization"
+                  maxLength={150}
+                  required
+                  value={form.company}
+                  onChange={update("company")}
+                  className={controlClass}
+                  placeholder="Company name"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-title`} className={labelClass}>
+                  {copy.fields.title} *
+                </label>
+                <input
+                  id={`${idPrefix}-title`}
+                  name="title"
+                  maxLength={150}
+                  required
+                  value={form.title}
+                  onChange={update("title")}
+                  className={controlClass}
+                  placeholder="Position or title"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-website`} className={labelClass}>
+                  {copy.fields.website}{" "}
+                  <span className="font-normal">(Optional)</span>
+                </label>
+                <input
+                  id={`${idPrefix}-website`}
+                  name="website"
+                  maxLength={255}
+                  value={form.website}
+                  onChange={update("website")}
+                  className={controlClass}
+                  placeholder="www.yourcompany.com"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-email`} className={labelClass}>
+                  {copy.fields.email} *
+                </label>
+                <input
+                  id={`${idPrefix}-email`}
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={255}
+                  required
+                  value={form.email}
+                  onChange={update("email")}
+                  className={controlClass}
+                  placeholder="Business email"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-phone`} className={labelClass}>
+                  {copy.fields.phone} *
+                </label>
+                <input
+                  id={`${idPrefix}-phone`}
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={50}
+                  required
+                  value={form.phone}
+                  onChange={update("phone")}
+                  className={controlClass}
+                  placeholder="Telephone number"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-revenue`} className={labelClass}>
+                  {copy.fields.revenue} *
+                </label>
+                <select
+                  id={`${idPrefix}-revenue`}
+                  required
+                  className={controlClass}
+                  value={form.revenue}
+                  onChange={update("revenue")}
+                >
+                  <option value="" disabled>
+                    Select annual sales revenue range
+                  </option>
+                  {copy.revenueOptions.map((option) => (
+                    <option key={option}>{option}</option>
+                  ))}
+                </select>
+                <p className="mt-2 font-body text-[13px] leading-5 text-[#40546A] sm:text-sm sm:leading-6">
+                  {copy.revenueHelp}
+                </p>
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-team-size`} className={labelClass}>
+                  {copy.fields.teamSize} *
+                </label>
+                <select
+                  id={`${idPrefix}-team-size`}
+                  required
+                  className={controlClass}
+                  value={form.teamSize}
+                  onChange={update("teamSize")}
+                >
+                  <option value="" disabled>
+                    Select sales team size
+                  </option>
+                  {copy.teamSizeOptions.map((option) => (
+                    <option key={option}>{option}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`${idPrefix}-objectives`}
+                  className={labelClass}
+                >
+                  {copy.fields.objectives}{" "}
+                  <span className="font-normal">(Optional)</span>
+                </label>
+                <textarea
+                  id={`${idPrefix}-objectives`}
+                  name="objectives"
+                  rows={5}
+                  maxLength={4000}
+                  value={form.objectives}
+                  onChange={update("objectives")}
+                  className={`${controlClass} h-[150px] resize-none sm:h-[170px]`}
+                  placeholder="Briefly describe your objectives or challenges."
+                />
+              </div>
+
+              {error ? (
+                <p
+                  role="alert"
+                  className="rounded border border-red-300 bg-red-50 px-4 py-3 font-body text-sm text-red-800"
+                >
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex min-h-[56px] w-full cursor-pointer items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 text-center font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:cursor-wait disabled:opacity-70 sm:min-h-[62px] sm:px-6 sm:py-4 sm:text-[16px]"
+              >
+                {submitting ? copy.submittingLabel : copy.submitLabel}
+              </button>
+            </form>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

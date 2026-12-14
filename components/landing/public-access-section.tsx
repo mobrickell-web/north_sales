@@ -16,6 +16,7 @@ export function PublicAccessSection({
 
   return (
     <section
+      id="private-website-access"
       aria-labelledby="public-access-heading"
       className="bg-white px-2 py-2 text-primary sm:px-5 sm:py-5"
     >

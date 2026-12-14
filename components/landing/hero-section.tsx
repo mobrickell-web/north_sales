@@ -12,6 +12,7 @@ export function HeroSection({
   hidePrimaryCta = false,
   hideSecondaryCta = false,
   showLoginCta = false,
+  titleLines,
   bodyOverride,
   bodyEmphasis,
   imageOverride,
@@ -24,6 +25,7 @@ export function HeroSection({
   hideSecondaryCta?: boolean;
   /** Show the authorized user login beside the public consultation CTA. */
   showLoginCta?: boolean;
+  titleLines?: readonly [string, string];
   bodyOverride?: string;
   bodyEmphasis?: string;
   imageOverride?: { src: string; alt: string };
@@ -41,11 +43,21 @@ export function HeroSection({
       <div className="relative mx-auto flex min-h-[467px] w-full max-w-[1600px] flex-col lg:flex-row">
         {/* Left copy — same left inset as header logo (pl-6 / sm:pl-8) */}
         <div className="relative z-10 mt-0 flex w-full max-w-[601px] flex-col gap-4 px-5 py-8 sm:mt-5 sm:gap-5 sm:px-8 sm:py-12 lg:py-10 lg:pr-0">
-          <h1 className="w-full font-heading text-[32px] leading-[1.08] font-bold tracking-[-0.011em] text-white sm:text-[40px] lg:text-[43px]">
-            <span className="block whitespace-normal lg:whitespace-nowrap">
-              {hero.titleLine1}
+          <h1
+            className={`w-full font-heading text-[32px] leading-[1.08] font-bold tracking-[-0.011em] text-white sm:text-[40px] lg:text-[43px] ${titleLines ? "md:w-[min(750px,calc(100vw-4rem))]" : ""}`}
+          >
+            <span
+              className={
+                titleLines
+                  ? "block text-balance"
+                  : "block whitespace-normal lg:whitespace-nowrap"
+              }
+            >
+              {titleLines?.[0] ?? hero.titleLine1}
             </span>
-            <span className="block text-secondary">{hero.titleLine2}</span>
+            <span className="block text-secondary">
+              {titleLines?.[1] ?? hero.titleLine2}
+            </span>
           </h1>
 
           <p className="font-secondary text-[15px] leading-[1.35] font-normal tracking-[0.011em] text-white uppercase sm:text-[18px] lg:text-[21px]">
@@ -108,7 +120,7 @@ export function HeroSection({
           />
           <div
             aria-hidden
-            className="absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-[#020B1E] via-[#020B1E]/70 to-transparent lg:w-[45%]"
+            className={`absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-[#020B1E] via-[#020B1E]/70 to-transparent ${titleLines ? "lg:w-full" : "lg:w-[45%]"}`}
           />
         </div>
       </div>

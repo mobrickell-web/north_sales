@@ -12,11 +12,15 @@ export function PublicIndustrySection({
 
   return (
     <section
+      id="our-expertise"
       aria-labelledby="public-industry-heading"
       className="relative w-full bg-[#F5F2EC] px-4 pt-14 pb-10 text-primary sm:px-8 sm:pt-24 sm:pb-16 lg:py-20"
     >
       <LandingSectionNumber number={sectionNumber} />
       <div className="mx-auto w-full max-w-[900px] text-center">
+        <p className="mb-3 font-secondary text-xs font-bold tracking-[0.16em] text-bronze uppercase sm:text-sm">
+          {industry.eyebrow}
+        </p>
         <h2
           id="public-industry-heading"
           className="mx-auto max-w-[780px] text-balance font-heading text-[26px] leading-[1.2] font-normal tracking-[-0.02em] whitespace-pre-line text-primary sm:text-[34px] lg:text-[40px]"

@@ -22,6 +22,7 @@ export function PublicScheduleSection({
   const { openSchedule } = useScheduleAppointment();
   return (
     <section
+      id="getting-started"
       aria-labelledby="public-schedule-heading"
       className="relative bg-[#F5F2EC] px-4 pt-14 pb-10 text-primary sm:px-6 sm:py-16 lg:px-8 lg:py-24"
     >

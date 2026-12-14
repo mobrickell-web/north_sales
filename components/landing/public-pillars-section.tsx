@@ -18,6 +18,7 @@ export function PublicPillarsSection({
 
   return (
     <section
+      id="three-pillars"
       aria-labelledby="public-pillars-heading"
       className="relative w-full bg-background px-4 pt-14 pb-10 text-primary sm:px-8 sm:py-16 lg:py-20"
     >

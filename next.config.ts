@@ -48,6 +48,12 @@ function canonicalHostRedirects() {
 }
 
 const nextConfig: NextConfig = {
+  typescript: {
+    tsconfigPath:
+      process.env.NODE_ENV === "production"
+        ? "tsconfig.build.json"
+        : "tsconfig.json",
+  },
   turbopack: {
     root: process.cwd(),
   },

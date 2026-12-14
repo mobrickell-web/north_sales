@@ -31,19 +31,21 @@ function renderRichText(text: string): ReactNode[] {
   );
 }
 
-export function MeetTheFounderDialog() {
+export function MeetTheFounderDialog({ trigger }: { trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { buttonLabel, name, role, paragraphs } = siteConfig.aboutUs.founder;
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <button
-          type="button"
-          className="inline-flex h-[40px] cursor-pointer items-center justify-center bg-[#b17411] px-5 font-body text-[12px] font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[#8f5d0e] sm:h-[44px] sm:text-[13px]"
-        >
-          {buttonLabel}
-        </button>
+        {trigger ?? (
+          <button
+            type="button"
+            className="inline-flex h-[40px] cursor-pointer items-center justify-center bg-[#b17411] px-5 font-body text-[12px] font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[#8f5d0e] sm:h-[44px] sm:text-[13px]"
+          >
+            {buttonLabel}
+          </button>
+        )}
       </Dialog.Trigger>
 
       <Dialog.Portal>

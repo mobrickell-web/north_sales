@@ -27,7 +27,7 @@ export function PrivateWebsiteHome() {
         <InvestmentSection />
         <FaqSection />
       </main>
-      <SiteFooter />
+      <SiteFooter showExecutiveMembership />
       <ScrollToTop />
     </ScheduleAppointmentProvider>
   );

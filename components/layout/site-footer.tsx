@@ -20,6 +20,7 @@ import { TwelveAdvantagesDialog } from "@/components/layout/twelve-advantages-di
 import { SocialMediaDialog } from "@/components/layout/social-media-dialog";
 import { ContactDialog } from "@/components/layout/contact-dialog";
 import { CancellationRefundDialog } from "@/components/layout/cancellation-refund-dialog";
+import { ExecutiveMembershipDialog } from "@/components/landing/executive-membership-dialog";
 
 const HEADER_OFFSET = 110;
 
@@ -57,7 +58,9 @@ function scrollToHash(hash: string) {
   window.history.pushState(null, "", hash);
 }
 
-export function SiteFooter() {
+export function SiteFooter({
+  showExecutiveMembership = false,
+}: { showExecutiveMembership?: boolean } = {}) {
   const { footer, cta, name } = siteConfig;
   const allQuickLinks = footer.columns[0]?.groups[0]?.links ?? [];
   const assessmentLink = allQuickLinks.find(
@@ -225,6 +228,11 @@ export function SiteFooter() {
                 <li>
                   <CancellationRefundDialog />
                 </li>
+                {showExecutiveMembership ? (
+                  <li>
+                    <ExecutiveMembershipDialog />
+                  </li>
+                ) : null}
               </ul>
             </div>
 

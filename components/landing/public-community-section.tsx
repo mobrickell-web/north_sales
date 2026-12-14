@@ -12,6 +12,7 @@ export function PublicCommunitySection({
 
   return (
     <section
+      id="our-commitment"
       aria-labelledby="public-community-heading"
       className="bg-white px-2 py-2 sm:px-5 sm:py-5"
     >
@@ -23,6 +24,9 @@ export function PublicCommunitySection({
             className="size-11 text-[#EFC778] sm:size-16"
             strokeWidth={1.1}
           />
+          <p className="mt-4 font-secondary text-sm font-bold tracking-[0.16em] text-[#EFC778] uppercase">
+            {community.eyebrow}
+          </p>
           <h2
             id="public-community-heading"
             className="mt-5 max-w-[650px] text-balance font-heading text-[26px] leading-[1.2] font-normal tracking-[-0.015em] text-[#EFC778] sm:mt-6 sm:text-[34px] lg:text-[38px]"

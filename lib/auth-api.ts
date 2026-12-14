@@ -264,6 +264,14 @@ export function requestClientSignup(input: {
   name: string;
   email: string;
   password: string;
+  membershipProfile?: {
+    executiveTitle: string;
+    companyName: string;
+    businessPhone: string;
+    companyWebsite: string;
+    annualGrossSales: string;
+    salesRepresentatives: string;
+  };
 }) {
   return request<{ message: string }>("/api/v1/auth/signup", {
     method: "POST",

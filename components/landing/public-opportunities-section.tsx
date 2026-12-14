@@ -18,6 +18,7 @@ export function PublicOpportunitiesSection({
 
   return (
     <section
+      id="sales-challenges"
       aria-labelledby="public-opportunities-heading"
       className="relative w-full bg-[#F5F2EC] px-4 pt-14 pb-10 text-primary sm:px-8 sm:py-16 lg:py-20"
     >

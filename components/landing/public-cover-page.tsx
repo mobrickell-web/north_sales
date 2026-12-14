@@ -10,6 +10,7 @@ import { PublicCommunitySection } from "@/components/landing/public-community-se
 import { PublicIndustrySection } from "@/components/landing/public-industry-section";
 import { PublicAccessSection } from "@/components/landing/public-access-section";
 import { PublicScheduleSection } from "@/components/landing/public-schedule-section";
+import { PublicFaqSection } from "@/components/landing/public-faq-section";
 import { PublicFooterSection } from "@/components/landing/public-footer-section";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { PublicPolicyDialogProvider } from "@/components/legal/public-policy-dialog";
@@ -20,10 +21,13 @@ function PublicCoverContent() {
     <div className="flex min-h-screen flex-col bg-[#020B1E] text-white">
       <PublicSiteHeader />
 
-      <main id="main" className="flex flex-1 flex-col">
+      <main
+        id="main"
+        className="flex flex-1 flex-col [&>section]:scroll-mt-28 xl:[&>section]:scroll-mt-32"
+      >
         <HeroSection
           hideSecondaryCta
-          showLoginCta
+          titleLines={siteConfig.publicCover.hero.titleLines}
           bodyOverride={siteConfig.publicCover.hero.body}
           bodyEmphasis={siteConfig.publicCover.hero.emphasis}
           primaryCtaLabel={siteConfig.publicCover.hero.ctaLabel}
@@ -34,7 +38,8 @@ function PublicCoverContent() {
         <PublicCommunitySection sectionNumber={5} />
         <PublicIndustrySection sectionNumber={6} />
         <PublicAccessSection sectionNumber={7} />
-        <PublicScheduleSection sectionNumber={8} />
+        <PublicFaqSection sectionNumber={8} />
+        <PublicScheduleSection sectionNumber={9} />
       </main>
       <PublicFooterSection />
       <ScrollToTop />
