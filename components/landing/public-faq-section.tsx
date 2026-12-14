@@ -14,9 +14,20 @@ const faqs = [
       "Strict client confidentiality is foundational to our firm. We never publish client names, logos, case studies, or testimonials. Our clients view their sales organization improvements as a proprietary competitive advantage and prefer that competitors remain unaware of their internal initiatives. Every engagement is handled with complete discretion.",
   },
   {
-    question: "What happens during the Complimentary Sales Performance Review?",
-    answer:
-      "The 30-minute review is a confidential, one-on-one working session with a Sales Performance Implementation Specialist. We discuss your current sales structure, pinpoint bottlenecks across your sales performance, systems, or leadership, and determine whether a focused or comprehensive engagement makes sense. There is no cost and no obligation.",
+    question:
+      "What is the difference between the 15-minute introductory phone call and the 30-minute Complimentary Sales Performance Review?",
+    answer: [
+      {
+        title: "15-Minute Introductory Phone Call",
+        description:
+          "A brief conversation to answer your questions, discuss your sales performance concerns and determine whether our services may be a good fit for your organization.",
+      },
+      {
+        title: "30-Minute Complimentary Sales Performance Review (Zoom)",
+        description:
+          "A more in-depth discussion of your current sales organization, potential areas for improvement and how North Point Sales Group can help improve sales performance, productivity and profitability using your existing sales force.",
+      },
+    ],
   },
   {
     question: "How are your engagements structured and priced?",
@@ -64,7 +75,18 @@ export function PublicFaqSection({ sectionNumber }: { sectionNumber: number }) {
                   className="size-5 shrink-0 text-bronze group-open:rotate-180"
                 />
               </summary>
-              <p className="pb-5 font-body leading-7">{answer}</p>
+              {typeof answer === "string" ? (
+                <p className="pb-5 font-body leading-7">{answer}</p>
+              ) : (
+                <div className="space-y-4 pb-5 font-body leading-7">
+                  {answer.map(({ title, description }) => (
+                    <div key={title}>
+                      <h3 className="font-bold">{title}</h3>
+                      <p>{description}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </details>
           ))}
         </div>

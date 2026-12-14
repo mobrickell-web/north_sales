@@ -1486,8 +1486,8 @@ export const siteConfig = {
     ],
   },
   hero: {
-    titleLine1: "Stronger Sales Organization",
-    titleLine2: "Better Bottom-Line Results.",
+    titleLine1: "Strengthen Your Sales Organization",
+    titleLine2: "for Better Bottom-Line Results.",
     eyebrow: "Driving Revenue Growth Through Sales Organization Excellence",
     body: "Transform your underperforming B2B sales organization into a high-performing revenue engine—unlocking untapped sales capacity with the potential to generate millions of dollars in additional revenue.",
     primaryCta: {

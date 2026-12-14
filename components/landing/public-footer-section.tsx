@@ -35,49 +35,51 @@ export function PublicFooterSection() {
   return (
     <footer className="border-t-4 border-[#BD9B5A] bg-primary px-4 py-9 text-center text-white sm:border-t-[5px] sm:px-6 sm:py-12">
       <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center">
-        <p className="text-balance font-heading text-[21px] leading-tight tracking-[0.06em] sm:text-[30px] sm:tracking-[0.08em] lg:text-[34px]">
-          {name}
-        </p>
-        <p className="mt-3 text-balance font-secondary text-[10px] leading-5 font-bold tracking-[0.12em] text-[#F0C982] sm:text-[13px] sm:tracking-[0.14em] lg:text-[15px]">
-          {footer.taglinePrimary}
-        </p>
-        <p className="mt-2 font-secondary text-[9px] leading-5 tracking-[0.1em] sm:text-[11px] sm:tracking-[0.13em] lg:text-[12px]">
-          {copy.subline}
-        </p>
-        <div aria-hidden="true" className="mt-6 h-1 w-16 bg-[#BD9B5A]" />
+        <div className="contents lg:flex lg:w-fit lg:max-w-full lg:flex-col lg:items-center">
+          <p className="text-balance font-heading text-[21px] leading-tight tracking-[0.06em] sm:text-[30px] sm:tracking-[0.08em] lg:text-[34px]">
+            {name}
+          </p>
+          <p className="mt-3 text-balance font-secondary text-[10px] leading-5 font-bold tracking-[0.12em] text-[#F0C982] sm:text-[13px] sm:tracking-[0.14em] lg:text-[15px]">
+            {footer.taglinePrimary}
+          </p>
+          <p className="mt-2 font-secondary text-[9px] leading-5 tracking-[0.1em] sm:text-[11px] sm:tracking-[0.13em] lg:text-[12px]">
+            {copy.subline}
+          </p>
+          <div aria-hidden="true" className="mt-6 h-1 w-16 bg-[#BD9B5A]" />
 
-        <p className="mt-7 text-balance font-body text-[13px] leading-6 sm:text-[15px] lg:text-[16px]">
-          {copy.serviceLine}
-        </p>
-        <nav
-          aria-labelledby="public-footer-quick-links"
-          className="mt-6 font-body text-sm sm:text-base"
-        >
-          <h2
-            id="public-footer-quick-links"
-            className="font-bold text-[#F0C982]"
+          <p className="mt-7 text-balance font-body text-[13px] leading-6 sm:text-[15px] lg:text-[16px]">
+            {copy.serviceLine}
+          </p>
+          <nav
+            aria-labelledby="public-footer-quick-links"
+            className="mt-6 font-body text-sm sm:text-base lg:w-full lg:text-left lg:[contain:inline-size]"
           >
-            Quick Links
-          </h2>
-          <Link
-            href="/#top"
-            className="mt-2 inline-block underline underline-offset-2 hover:text-[#F0C982]"
-          >
-            Back to Top
-          </Link>
-          <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left">
-            {quickLinks.map(([label, id]) => (
-              <li key={id}>
-                <Link
-                  href={`/#${id}`}
-                  className="underline underline-offset-2 hover:text-[#F0C982]"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+            <h2
+              id="public-footer-quick-links"
+              className="font-bold text-[#F0C982]"
+            >
+              Quick Links
+            </h2>
+            <Link
+              href="/#top"
+              className="mt-2 inline-block underline underline-offset-2 hover:text-[#F0C982]"
+            >
+              Back to Top
+            </Link>
+            <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left lg:grid-cols-[minmax(0,1fr)_max-content]">
+              {quickLinks.map(([label, id]) => (
+                <li key={id}>
+                  <Link
+                    href={`/#${id}`}
+                    className="underline underline-offset-2 hover:text-[#F0C982]"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
         <p className="mt-5 font-body text-[15px] leading-6 sm:text-[18px]">
           {footer.contact.location}
         </p>

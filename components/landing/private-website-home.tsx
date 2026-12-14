@@ -11,13 +11,18 @@ import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ScheduleAppointmentProvider } from "@/components/schedule/schedule-provider";
+import { siteConfig } from "@/config/site";
 
 export function PrivateWebsiteHome() {
   return (
     <ScheduleAppointmentProvider>
       <SiteHeader />
       <main id="main" className="relative z-0 flex-1">
-        <HeroSection hidePrimaryCta hideSecondaryCta />
+        <HeroSection
+          hidePrimaryCta
+          hideSecondaryCta
+          titleLines={[siteConfig.hero.titleLine1, siteConfig.hero.titleLine2]}
+        />
         <AboutUsSection />
         <WhyPartnerSection />
         <ProvenResultsSection />
