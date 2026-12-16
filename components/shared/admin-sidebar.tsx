@@ -15,6 +15,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
+import { siteLogo } from "@/config/logo";
 import { cn } from "@/lib/utils";
 
 const managementItems = [
@@ -55,10 +56,8 @@ export function AdminSidebar({
           onClick={onClose}
         >
           <Image
-            src="/logo/Group%20151.svg"
+            {...siteLogo}
             alt="North Point Sales Group"
-            width={220}
-            height={74}
             priority
             className="h-auto w-[216px]"
           />

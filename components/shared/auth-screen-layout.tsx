@@ -23,10 +23,8 @@ export function AuthScreenLayout({ children }: AuthScreenLayoutProps) {
 
       <div className="absolute bottom-6 left-6 z-20 hidden lg:block xl:bottom-[54px] xl:left-[55px]">
         <Image
-          src={authConfig.assets.logo}
+          {...authConfig.assets.logo}
           alt="NORTH POINT SALES GROUP"
-          width={328}
-          height={104}
           priority
           className="h-auto w-[328px]"
         />

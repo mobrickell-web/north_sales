@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 
+import { siteLogo } from "@/config/logo";
+
 type AppointmentPageShellProps = {
   title: string;
   subtitle?: string;
@@ -21,10 +23,8 @@ export function AppointmentPageShell({
         <Link href="/" className="mb-8 flex justify-center">
           <span className="inline-flex rounded-xl bg-[#020B1E] px-4 py-3">
             <Image
-              src="/logo/Group%20151.svg"
+              {...siteLogo}
               alt="NORTH POINT SALES GROUP"
-              width={345}
-              height={116}
               className="h-auto w-[240px]"
               priority
             />

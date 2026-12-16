@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarDays, LogIn } from "lucide-react";
 
 import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
+import { siteLogo } from "@/config/logo";
 import { siteConfig } from "@/config/site";
 
 export function PublicSiteHeader() {
@@ -17,10 +18,8 @@ export function PublicSiteHeader() {
       <div className="mx-auto flex min-h-[80px] w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8 xl:h-[110px]">
         <Link href="/" aria-label={`${siteConfig.name} home`}>
           <Image
-            src="/logo/Group%20151.svg"
+            {...siteLogo}
             alt={siteConfig.name}
-            width={345}
-            height={116}
             priority
             className="h-auto w-[150px] shrink-0 sm:w-[210px] lg:w-[270px]"
           />

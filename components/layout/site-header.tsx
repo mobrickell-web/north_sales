@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 
+import { siteLogo } from "@/config/logo";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
@@ -290,10 +291,8 @@ export function SiteHeader() {
             onClick={(e) => handleNavClick(e, "/#top")}
           >
             <Image
-              src="/logo/Group%20151.svg"
+              {...siteLogo}
               alt={siteConfig.name}
-              width={345}
-              height={116}
               priority
               className="h-auto w-[170px] sm:w-[210px] lg:w-[270px]"
             />

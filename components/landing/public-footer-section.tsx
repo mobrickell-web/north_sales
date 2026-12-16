@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 
 import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
+import { siteLogo } from "@/config/logo";
 import { siteConfig } from "@/config/site";
 
 const quickLinks = [
@@ -35,16 +37,12 @@ export function PublicFooterSection() {
   return (
     <footer className="border-t-4 border-[#BD9B5A] bg-primary px-4 py-9 text-center text-white sm:border-t-[5px] sm:px-6 sm:py-12">
       <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center">
-        <div className="contents lg:flex lg:w-fit lg:max-w-full lg:flex-col lg:items-center">
-          <p className="text-balance font-heading text-[21px] leading-tight tracking-[0.06em] sm:text-[30px] sm:tracking-[0.08em] lg:text-[34px]">
-            {name}
-          </p>
-          <p className="mt-3 text-balance font-secondary text-[10px] leading-5 font-bold tracking-[0.12em] text-[#F0C982] sm:text-[13px] sm:tracking-[0.14em] lg:text-[15px]">
-            {footer.taglinePrimary}
-          </p>
-          <p className="mt-2 font-secondary text-[9px] leading-5 tracking-[0.1em] sm:text-[11px] sm:tracking-[0.13em] lg:text-[12px]">
-            {copy.subline}
-          </p>
+        <div className="contents lg:flex lg:w-[34rem] lg:max-w-full lg:flex-col lg:items-center">
+          <Image
+            {...siteLogo}
+            alt={name}
+            className="h-auto w-[280px] sm:w-[340px]"
+          />
           <div aria-hidden="true" className="mt-6 h-1 w-16 bg-[#BD9B5A]" />
 
           <p className="mt-7 text-balance font-body text-[13px] leading-6 sm:text-[15px] lg:text-[16px]">

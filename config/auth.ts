@@ -1,7 +1,9 @@
+import { siteLogo } from "./logo";
+
 export const authConfig = {
   assets: {
     backgroundImage: "/images/auth/signup.svg",
-    logo: "/logo/Group%20151.svg",
+    logo: siteLogo,
   },
   //auth-signup
   signup: {

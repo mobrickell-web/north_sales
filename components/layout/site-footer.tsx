@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { siteLogo } from "@/config/logo";
 import { siteConfig } from "@/config/site";
 import { useScheduleAppointment } from "@/components/schedule/schedule-provider";
 import {
@@ -165,10 +166,8 @@ export function SiteFooter({
             <div className="flex max-w-[420px] flex-col gap-6">
               <Link href="/" className="inline-flex w-fit items-center">
                 <Image
-                  src="/logo/Group%20151.svg"
+                  {...siteLogo}
                   alt={name}
-                  width={345}
-                  height={116}
                   className="h-auto w-[280px] sm:w-[320px]"
                 />
               </Link>

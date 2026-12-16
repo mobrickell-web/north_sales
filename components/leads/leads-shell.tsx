@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Globe, LockKeyhole, LogOut, Menu, UsersRound, X } from "lucide-react";
 
+import { siteLogo } from "@/config/logo";
 import { adminLogout, clearSession } from "@/lib/auth-api";
 import { cn } from "@/lib/utils";
 
@@ -43,10 +44,8 @@ function LeadsSidebar({
           className="block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-admin-gold"
         >
           <Image
-            src="/logo/Group%20151.svg"
+            {...siteLogo}
             alt="North Point Sales Group"
-            width={220}
-            height={74}
             priority
             className="h-auto w-[200px]"
           />

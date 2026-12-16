@@ -1,6 +1,8 @@
 import { readFileSync } from "fs";
 import path from "path";
 
+import { siteLogo } from "@/config/logo";
+
 export type AppointmentDetails = {
   contactName: string;
   companyName: string;
@@ -27,9 +29,9 @@ const BRAND = {
 const LOGO_CID = "north-logo-01";
 
 export function getEmailLogoAttachment() {
-  const logoPath = path.join(process.cwd(), "public", "logo", "Group 151.svg");
+  const logoPath = path.join(process.cwd(), "public", siteLogo.src);
   return {
-    filename: "Group 151.svg",
+    filename: path.basename(logoPath),
     content: readFileSync(logoPath),
     cid: LOGO_CID,
     contentType: "image/svg+xml" as const,
