@@ -1282,7 +1282,7 @@ export const siteConfig = {
         "Strengthen Your Sales Organization",
         "for Better Bottom-Line Results",
       ] as const,
-      body: "With 40 years of B2B sales experience in our DNA, we know exactly what questions to ask and where to look to diagnose underperforming sales organizations, strengthen systems, and drive bottom-line results.",
+      body: "With 40 years of B2B sales leadership and execution experience, we know what questions to ask and where to look to identify opportunities for improvement, strengthen sales systems and improve bottom-line results.",
       ctaLabel: "Schedule an Introductory Call",
       headerCtaLines: ["Schedule an", "Introductory Call"] as const,
       emphasis:
@@ -1341,7 +1341,7 @@ export const siteConfig = {
       items: [
         "Direct, senior-level professional attention and accountability.",
         "Focused or comprehensive implementation engagements.",
-        "Minimal unnecessary disruption to existing operations.",
+        "Minimal disruption to existing operations.",
         "Done-with-you and done-for-you implementation.",
         "Sales leadership support and fractional VP of Sales services, when appropriate.",
       ],
@@ -1365,7 +1365,6 @@ export const siteConfig = {
       paragraphs: [
         "We don't need to know how to manufacture your products or deliver your services to help optimize the performance of your sales organization.",
         "Regardless of industry, successful B2B sales organizations share common fundamentals, including prospecting, presentations, follow-up, pipeline management, closing sales, customer retention, and sales leadership.",
-        "With 40 years of B2B sales leadership and execution experience, we know exactly what questions to ask and where to look to identify opportunities for improvement.",
         "You bring the industry, product, and customer knowledge. We bring the sales performance expertise and hands-on implementation to help your existing sales force achieve better results.",
       ],
       closingLines: [
@@ -1375,7 +1374,7 @@ export const siteConfig = {
     },
     access: {
       eyebrow: "PRIVATE WEBSITE ACCESS",
-      heading: "Why Our Website Access Is Private",
+      heading: "Why Our Website Is Private",
       paragraphs: [
         "Our complete website contains proprietary sales performance methods, tools and implementation procedures.",
         "Through a private online presentation, prospective clients can review our services, methodology and investment options before making any financial commitment.",

@@ -23,11 +23,13 @@ const faqs = [
           "A brief conversation to answer your questions, discuss your sales performance concerns and determine whether our services may be a good fit for your organization.",
       },
       {
-        title: "30-Minute Complimentary Sales Performance Review (Zoom)",
+        title: "30-Minute Complimentary Sales Performance Review",
         description:
-          "A more in-depth discussion of your current sales organization, potential areas for improvement and how North Point Sales Group can help improve sales performance, productivity and profitability using your existing sales force.",
+          "A more in-depth telephone conversation about your current sales organization, potential areas for improvement and how NORTH POINT SALES GROUP may help improve sales performance, productivity and profitability.",
       },
     ],
+    closing:
+      "Both appointments are confidential, complimentary and without obligation.",
   },
   {
     question: "How are your engagements structured and priced?",
@@ -38,12 +40,12 @@ const faqs = [
     question:
       "How are you different from traditional sales trainers or consultants?",
     answer:
-      "Most consultants deliver a report or run a one-off training seminar and leave your team to figure out the rest. We focus on actual implementation—working alongside your leadership in a done-with-you or done-for-you capacity to strengthen systems, improve closing ratios, and drive sustainable bottom-line results with minimal disruption to daily operations.",
+      "We work directly with your sales team and leadership to identify and implement practical improvements. Our done-with-you and done-for-you approach helps strengthen sales systems, improve productivity, increase closing ratios and support long-term sales growth and profitability.",
   },
   {
     question: "What types of companies do you work with?",
     answer:
-      "We partner with established B2B organizations across a wide range of industries—regardless of product complexity or sales cycle length. You bring the industry, product, and customer expertise; we bring proven sales process, pipeline management, and sales leadership execution.",
+      "We work with established B2B companies across a wide range of industries that have an existing sales force. You bring the industry, product and customer knowledge. We bring expertise in sales processes, pipeline management and sales leadership, along with hands-on implementation support.",
   },
 ];
 
@@ -66,7 +68,7 @@ export function PublicFaqSection({ sectionNumber }: { sectionNumber: number }) {
           Frequently Asked Questions
         </h2>
         <div className="mt-8 divide-y divide-[#DEDAD2] border-y border-[#DEDAD2]">
-          {faqs.map(({ question, answer }) => (
+          {faqs.map(({ question, answer, closing }) => (
             <details key={question} name="public-faqs" className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-body font-bold hover:text-bronze [&::-webkit-details-marker]:hidden">
                 {question}
@@ -85,6 +87,7 @@ export function PublicFaqSection({ sectionNumber }: { sectionNumber: number }) {
                       <p>{description}</p>
                     </div>
                   ))}
+                  {closing && <p>{closing}</p>}
                 </div>
               )}
             </details>
