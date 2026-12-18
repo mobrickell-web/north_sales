@@ -283,7 +283,7 @@ export function SiteHeader() {
       <header className="sticky top-0 z-50 w-full bg-primary shadow-md">
         <div
           data-site-header-bar
-          className="mx-auto flex min-h-[80px] w-full max-w-[1600px] items-center justify-between px-5 sm:px-8 xl:h-[110px] xl:min-h-0 xl:grid xl:grid-cols-[270px_minmax(0,1fr)_auto] xl:gap-x-4 xl:px-[24px]"
+          className="mx-auto flex min-h-[80px] w-full items-center justify-between px-5 sm:px-8 xl:h-[110px] xl:min-h-0 xl:grid xl:grid-cols-[270px_minmax(0,1fr)_auto] xl:gap-x-4 xl:px-8"
         >
           <Link
             href="/"
@@ -301,7 +301,7 @@ export function SiteHeader() {
           <nav
             ref={desktopNavRef}
             aria-label="Primary"
-            className="relative hidden h-[89px] items-center justify-center gap-[14px] xl:flex 2xl:gap-[22px]"
+            className="relative hidden h-[89px] items-center justify-end gap-[clamp(12px,1.15vw,22px)] xl:mr-[clamp(36px,5vw,96px)] xl:flex xl:justify-self-end"
           >
             {siteConfig.nav.map((item) => {
               const itemHash = toHash(item.href);

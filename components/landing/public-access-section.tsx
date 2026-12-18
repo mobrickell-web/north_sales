@@ -48,7 +48,7 @@ export function PublicAccessSection({
           <button
             type="button"
             onClick={openSchedule}
-            className="inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze sm:min-h-[60px] sm:max-w-[560px] sm:px-6 sm:py-4 sm:text-[17px]"
+            className="inline-flex min-h-[56px] cursor-pointer items-center justify-center rounded-[4px] bg-[#D3B171] px-6 py-3 font-secondary text-[15px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BD9B5A] sm:min-h-[62px] sm:px-8 sm:py-4 sm:text-[16px]"
           >
             {access.consultationLabel}
           </button>

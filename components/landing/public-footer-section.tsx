@@ -7,16 +7,22 @@ import { LockKeyhole } from "lucide-react";
 import { usePublicPolicyDialog } from "@/components/legal/public-policy-dialog";
 import { siteLogo } from "@/config/logo";
 import { siteConfig } from "@/config/site";
+import { WhoWeChooseDialog } from "@/components/layout/who-we-choose-dialog";
 
-const quickLinks = [
-  ["Three Pillars of Sales", "three-pillars"],
-  ["Our Expertise", "our-expertise"],
-  ["Six Common Sales Performance Challenges", "sales-challenges"],
-  ["Why Our Website Is Private", "private-website-access"],
-  ["The Boutique Advantage", "boutique-advantage"],
-  ["Two Ways to Get Started", "getting-started"],
-  ["Our Commitment", "our-commitment"],
-  ["FAQs", "faqs"],
+const quickLinkColumns = [
+  [
+    ["Three Pillars of Sales", "three-pillars"],
+    ["Six Common Sales Performance Challenges", "sales-challenges"],
+    ["The Boutique Advantage", "boutique-advantage"],
+    ["Our Commitment", "our-commitment"],
+  ],
+  [
+    ["Our Expertise", "our-expertise"],
+    ["Who We Choose to Work With", "who-we-choose"],
+    ["Why Our Website Is Private", "private-website-access"],
+    ["Two Ways to Get Started", "getting-started"],
+    ["FAQs", "faqs"],
+  ],
 ] as const;
 
 export function PublicFooterSection() {
@@ -64,18 +70,22 @@ export function PublicFooterSection() {
             >
               Back to Top
             </Link>
-            <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left lg:grid-cols-[minmax(0,1fr)_max-content]">
-              {quickLinks.map(([label, id]) => (
-                <li key={id}>
-                  <Link
-                    href={`/#${id}`}
-                    className="underline underline-offset-2 hover:text-[#F0C982]"
-                  >
-                    {label}
-                  </Link>
-                </li>
+            <div className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left">
+              {quickLinkColumns.map((column, index) => (
+                <ul key={index} className="space-y-2">
+                  {column.map(([label, id]) => (
+                    <li key={id}>
+                      <Link
+                        href={`/#${id}`}
+                        className="underline underline-offset-2 hover:text-[#F0C982]"
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
+            </div>
           </nav>
         </div>
         <p className="mt-5 font-body text-[15px] leading-6 sm:text-[18px]">
@@ -124,6 +134,10 @@ export function PublicFooterSection() {
               )}
             </span>
           ))}
+          <span className="inline-flex items-center gap-4">
+            <span aria-hidden="true">|</span>
+            <WhoWeChooseDialog />
+          </span>
         </nav>
         <p className="mt-7 font-body text-[12px] leading-6 sm:text-[14px]">
           © {new Date().getFullYear()} {name}. {copy.copyrightSuffix}

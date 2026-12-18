@@ -22,6 +22,7 @@ import { SocialMediaDialog } from "@/components/layout/social-media-dialog";
 import { ContactDialog } from "@/components/layout/contact-dialog";
 import { CancellationRefundDialog } from "@/components/layout/cancellation-refund-dialog";
 import { ExecutiveMembershipDialog } from "@/components/landing/executive-membership-dialog";
+import { WhoWeChooseDialog } from "@/components/layout/who-we-choose-dialog";
 
 const HEADER_OFFSET = 110;
 
@@ -226,6 +227,9 @@ export function SiteFooter({
                 </li>
                 <li>
                   <CancellationRefundDialog />
+                </li>
+                <li>
+                  <WhoWeChooseDialog variant="private" />
                 </li>
                 {showExecutiveMembership ? (
                   <li>

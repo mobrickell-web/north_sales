@@ -1384,7 +1384,7 @@ export const siteConfig = {
       consultationLabel: "Schedule an Introductory Call",
     },
     schedule: {
-      eyebrow: "TWO WAYS TO GET STARTED",
+      eyebrow: "THREE WAYS TO GET STARTED",
       heading: "Choose the Appointment That Best Meets Your Needs",
       reassurance: "Private. No Cost. No Obligation.",
       option1: {
@@ -1393,7 +1393,7 @@ export const siteConfig = {
         duration: "15 Minutes",
         description:
           "A brief conversation to ask questions, discuss your concerns and learn how we may be able to help your sales organization.",
-        buttonLabel: "Schedule an Introductory Call",
+        buttonLabel: "Schedule a 15-Minute Introductory Call",
         dialogSubtitle:
           "Select a date and time for your introductory call with NORTH POINT SALES GROUP.",
       },
@@ -1403,7 +1403,8 @@ export const siteConfig = {
         duration: "30 Minutes",
         description:
           "A private review with a Sales Performance Implementation Specialist to identify opportunities to improve sales performance, strengthen sales systems and better support sales leadership.",
-        buttonLabel: "Schedule Your Complimentary Sales Performance Review",
+        buttonLabel:
+          "Schedule a Complimentary 30-Minute Sales Performance Review",
         note: "Confidential. No Cost. No Obligation.",
       },
       privacyTitle: "Your Privacy Is Important to Us.",
@@ -5071,6 +5072,37 @@ NORTH POINT SALES GROUP may help improve sales productivity by:
         "For the same reason, we don't believe our clients should be expected to publicly identify themselves or discuss the work we're doing together simply to help us market our company.",
         "We respect that privacy. What we do for a client is their business, and we keep it that way.",
       ],
+    },
+
+    whoWeChoose: {
+      linkLabel: "Who We Choose to Work With",
+      title: "WHO WE CHOOSE TO WORK WITH",
+      paragraphs: [
+        "You have to want better results before we can help you achieve them.",
+        "In today's competitive business world, every company has a choice. It can continue doing things the way it has always done them, or it can look for ways to do them better.",
+        "At NORTH POINT SALES GROUP, we're not interested in convincing business owners and executives that they should want more sales, greater productivity or higher profits.",
+        "We're interested in working with those who already do.",
+      ],
+      criteriaIntro: "We want to work with business leaders who:",
+      criteria: [
+        "Believe their existing sales team is capable of producing better results.",
+        "Are interested in finding out how much better those results could be.",
+        "Are open to new ideas and better ways of doing things.",
+        "Are willing to make changes where changes are needed.",
+      ],
+      closingParagraphs: [
+        "We've developed a structured system to identify and implement improvements across an entire sales organization.",
+        "We bring the experience, the expertise and the hands-on support to help make those improvements happen.",
+        "What we cannot bring is your desire to improve. That has to come from you.",
+        "We value our time as much as we value yours. That's why we're selective about the companies we work with.",
+        "If you're genuinely interested in getting more out of your existing sales force, we have something worth talking about. If you're not, that's perfectly fine too.",
+      ],
+      gettingStartedTitle: "THREE WAYS TO GET STARTED",
+      gettingStartedIntro: "Choose whichever option works best for you.",
+      introductoryCallLabel: "Schedule a 15-Minute Introductory Call",
+      salesReviewLabel:
+        "Schedule a Complimentary 30-Minute Sales Performance Review",
+      directContactLabel: "Prefer to call us directly?",
     },
 
     remoteWork: {

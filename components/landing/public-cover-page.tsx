@@ -8,6 +8,7 @@ import { PublicOpportunitiesSection } from "@/components/landing/public-opportun
 import { PublicAdvantageSection } from "@/components/landing/public-advantage-section";
 import { PublicCommunitySection } from "@/components/landing/public-community-section";
 import { PublicIndustrySection } from "@/components/landing/public-industry-section";
+import { PublicWhoWeChooseSection } from "@/components/landing/public-who-we-choose-section";
 import { PublicAccessSection } from "@/components/landing/public-access-section";
 import { PublicScheduleSection } from "@/components/landing/public-schedule-section";
 import { PublicFaqSection } from "@/components/landing/public-faq-section";
@@ -37,9 +38,10 @@ function PublicCoverContent() {
         <PublicAdvantageSection sectionNumber={4} />
         <PublicCommunitySection sectionNumber={5} />
         <PublicIndustrySection sectionNumber={6} />
-        <PublicAccessSection sectionNumber={7} />
-        <PublicFaqSection sectionNumber={8} />
-        <PublicScheduleSection sectionNumber={9} />
+        <PublicWhoWeChooseSection sectionNumber={7} />
+        <PublicAccessSection sectionNumber={8} />
+        <PublicFaqSection sectionNumber={9} />
+        <PublicScheduleSection sectionNumber={10} />
       </main>
       <PublicFooterSection />
       <ScrollToTop />
