@@ -61,7 +61,7 @@ export function PublicOpportunitiesSection({
         <button
           type="button"
           onClick={() => reviewFormRef.current?.open()}
-          className="mt-7 inline-flex min-h-[56px] w-full max-w-[586px] cursor-pointer items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze sm:min-h-[72px] sm:px-5 sm:py-4 sm:text-[18px]"
+          className="mt-7 inline-flex min-h-[56px] w-full max-w-[586px] cursor-pointer md:w-auto md:max-w-none md:px-10 md:whitespace-nowrap items-center justify-center rounded-[4px] bg-[#D3B171] px-4 py-3 font-secondary text-[14px] leading-snug font-bold text-primary transition-colors hover:bg-[#C8A264] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze sm:min-h-[72px] sm:px-5 sm:py-4 sm:text-[18px]"
         >
           {opportunities.buttonLabel}
         </button>

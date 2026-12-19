@@ -120,11 +120,36 @@ export function PublicScheduleSection({
             {copy.option2.note}
           </p>
         </div>
+        <div className="rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-8 text-primary sm:px-8 sm:py-12">
+          <h3 className="mb-4 font-body text-[18px] leading-7 font-bold">
+            {copy.option3Label}
+          </h3>
+          <a
+            href={`tel:+1${contact.phone.replace(/\D/g, "")}`}
+            className="inline-block font-body text-[24px] leading-tight font-bold text-bronze underline-offset-4 hover:underline sm:text-[27px]"
+          >
+            1-{contact.phone}
+          </a>
+          <a
+            href={`mailto:${contact.email}`}
+            onClick={() => {
+              window.location.href = `mailto:${contact.email}`;
+            }}
+            className="mt-3 block break-all font-body text-[14px] leading-6 text-primary underline underline-offset-2 hover:text-bronze sm:text-[16px] sm:leading-7"
+          >
+            {contact.email}
+          </a>
+        </div>
       </div>
 
       <PublicReviewForm reviewFormRef={reviewFormRef} />
 
-      <aside className="mx-auto mt-16 w-full max-w-[715px] rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-7 text-center sm:mt-20 sm:px-8">
+      <hr
+        aria-hidden="true"
+        className="mx-auto mt-14 w-full max-w-[715px] border-0 border-t border-[#BD9B5A] sm:mt-16"
+      />
+
+      <aside className="mx-auto mt-14 w-full max-w-[715px] rounded-[4px] border border-[#BD9B5A] bg-white px-6 py-7 text-center sm:mt-16 sm:px-8">
         <LockKeyhole
           className="mx-auto size-10 text-bronze"
           strokeWidth={1.5}
@@ -156,28 +181,6 @@ export function PublicScheduleSection({
           </button>
         </div>
       </aside>
-
-      <div className="mx-auto mt-16 w-full max-w-[715px] border-t border-[#BD9B5A] pt-8 text-center sm:mt-20 sm:pt-10">
-        <div aria-hidden="true" className="mx-auto h-1 w-16 bg-[#BD9B5A]" />
-        <p className="mt-5 font-body text-[16px] leading-6 sm:text-[18px] sm:leading-7">
-          {copy.directContact}
-        </p>
-        <a
-          href={`tel:+1${contact.phone.replace(/\D/g, "")}`}
-          className="mt-4 inline-block font-body text-[24px] leading-tight font-bold text-primary hover:text-bronze sm:text-[27px]"
-        >
-          1-{contact.phone}
-        </a>
-        <a
-          href={`mailto:${contact.email}`}
-          onClick={() => {
-            window.location.href = `mailto:${contact.email}`;
-          }}
-          className="mt-3 block break-all font-body text-[14px] leading-6 text-primary underline underline-offset-2 hover:text-bronze sm:text-[16px] sm:leading-7"
-        >
-          {contact.email}
-        </a>
-      </div>
     </section>
   );
 }

@@ -1283,7 +1283,7 @@ export const siteConfig = {
         "for Better Bottom-Line Results",
       ] as const,
       body: "With 40 years of B2B sales leadership and execution experience, we know what questions to ask and where to look to identify opportunities for improvement, strengthen sales systems and improve bottom-line results.",
-      ctaLabel: "Schedule an Introductory Call",
+      ctaLabel: "Schedule a 15-Minute Introductory Call",
       headerCtaLines: ["Schedule an", "Introductory Call"] as const,
       emphasis:
         "Maximize the potential of your existing sales team without necessarily hiring more salespeople.",
@@ -1329,7 +1329,8 @@ export const siteConfig = {
       ],
       introduction:
         "Discuss these or other sales performance challenges privately with one of our Sales Performance Implementation Specialists during a complimentary 30-minute review.",
-      buttonLabel: "Schedule Your Complimentary Sales Performance Review",
+      buttonLabel:
+        "Schedule a Complimentary 30-Minute Sales Performance Review",
       note: "30 minutes. Confidential. No cost. No obligation.",
     },
     advantage: {
@@ -1381,7 +1382,7 @@ export const siteConfig = {
       ],
       loginLabel: "Existing User Login",
       loginHref: "/login",
-      consultationLabel: "Schedule an Introductory Call",
+      consultationLabel: "Schedule a 15-Minute Introductory Call",
     },
     schedule: {
       eyebrow: "THREE WAYS TO GET STARTED",
@@ -1407,10 +1408,10 @@ export const siteConfig = {
           "Schedule a Complimentary 30-Minute Sales Performance Review",
         note: "Confidential. No Cost. No Obligation.",
       },
+      option3Label: "OPTION 3 – PREFER TO SPEAK WITH US DIRECTLY?",
       privacyTitle: "Your Privacy Is Important to Us.",
       privacyMessage:
         "Your personal and business information will remain confidential and will never be sold or shared with third parties for marketing purposes. The information you provide will be used to respond to your inquiry and help us prepare for our discussion.",
-      directContact: "Prefer to speak with us directly?",
       fields: {
         name: "Full Name",
         company: "Company Name",
@@ -5077,8 +5078,9 @@ NORTH POINT SALES GROUP may help improve sales productivity by:
     whoWeChoose: {
       linkLabel: "Who We Choose to Work With",
       title: "WHO WE CHOOSE TO WORK WITH",
+      sectionHeading:
+        "You Have to Want Better Results Before We Can Help You Achieve Them",
       paragraphs: [
-        "You have to want better results before we can help you achieve them.",
         "In today's competitive business world, every company has a choice. It can continue doing things the way it has always done them, or it can look for ways to do them better.",
         "At NORTH POINT SALES GROUP, we're not interested in convincing business owners and executives that they should want more sales, greater productivity or higher profits.",
         "We're interested in working with those who already do.",
@@ -5095,8 +5097,9 @@ NORTH POINT SALES GROUP may help improve sales productivity by:
         "We bring the experience, the expertise and the hands-on support to help make those improvements happen.",
         "What we cannot bring is your desire to improve. That has to come from you.",
         "We value our time as much as we value yours. That's why we're selective about the companies we work with.",
-        "If you're genuinely interested in getting more out of your existing sales force, we have something worth talking about. If you're not, that's perfectly fine too.",
       ],
+      closing:
+        "If you're genuinely interested in getting more out of your existing sales force, we have something worth talking about. If you're not, that's perfectly fine too.",
       gettingStartedTitle: "THREE WAYS TO GET STARTED",
       gettingStartedIntro: "Choose whichever option works best for you.",
       introductoryCallLabel: "Schedule a 15-Minute Introductory Call",

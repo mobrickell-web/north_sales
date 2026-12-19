@@ -22,15 +22,20 @@ export function PublicWhoWeChooseSection({
     >
       <LandingSectionNumber number={sectionNumber} />
       <div className="mx-auto w-full max-w-[900px]">
-        <h2
-          id="who-we-choose-heading"
-          className="text-center font-heading text-[28px] leading-tight sm:text-[36px] lg:text-[42px]"
-        >
-          {copy.title}
-        </h2>
+        <div className="text-center">
+          <p className="font-secondary text-xs font-bold tracking-[0.16em] text-bronze uppercase sm:text-sm">
+            {copy.title}
+          </p>
+          <h2
+            id="who-we-choose-heading"
+            className="mx-auto mt-4 max-w-4xl text-balance font-heading text-[26px] leading-[1.2] font-normal tracking-[-0.02em] text-primary sm:mt-5 sm:text-[34px] lg:text-[40px]"
+          >
+            {copy.sectionHeading}
+          </h2>
+        </div>
         <div
           aria-hidden="true"
-          className="mx-auto mt-5 h-1 w-16 bg-[#BD9B5A]"
+          className="mx-auto mt-6 h-1 w-16 bg-[#BD9B5A]"
         />
         <div className="mt-8 space-y-5 font-body text-[16px] leading-7 sm:text-[18px]">
           {copy.paragraphs.map((paragraph) => (
@@ -52,6 +57,7 @@ export function PublicWhoWeChooseSection({
           {copy.closingParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          <p className="font-bold">{copy.closing}</p>
           <div className="pt-3 text-center">
             <button
               type="button"

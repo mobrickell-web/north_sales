@@ -9,20 +9,17 @@ import { siteLogo } from "@/config/logo";
 import { siteConfig } from "@/config/site";
 import { WhoWeChooseDialog } from "@/components/layout/who-we-choose-dialog";
 
-const quickLinkColumns = [
-  [
-    ["Three Pillars of Sales", "three-pillars"],
-    ["Six Common Sales Performance Challenges", "sales-challenges"],
-    ["The Boutique Advantage", "boutique-advantage"],
-    ["Our Commitment", "our-commitment"],
-  ],
-  [
-    ["Our Expertise", "our-expertise"],
-    ["Who We Choose to Work With", "who-we-choose"],
-    ["Why Our Website Is Private", "private-website-access"],
-    ["Two Ways to Get Started", "getting-started"],
-    ["FAQs", "faqs"],
-  ],
+/** In page-section order; the grid fills left, right, then the next row. */
+const quickLinks = [
+  ["Three Pillars of Sales", "three-pillars"],
+  ["Six Common Sales Performance Challenges", "sales-challenges"],
+  ["The Boutique Advantage", "boutique-advantage"],
+  ["Our Commitment", "our-commitment"],
+  ["Our Expertise", "our-expertise"],
+  ["Who We Choose to Work With", "who-we-choose"],
+  ["Why Our Website Is Private", "private-website-access"],
+  ["FAQs", "faqs"],
+  ["Three Ways to Get Started", "getting-started"],
 ] as const;
 
 export function PublicFooterSection() {
@@ -70,22 +67,18 @@ export function PublicFooterSection() {
             >
               Back to Top
             </Link>
-            <div className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left">
-              {quickLinkColumns.map((column, index) => (
-                <ul key={index} className="space-y-2">
-                  {column.map(([label, id]) => (
-                    <li key={id}>
-                      <Link
-                        href={`/#${id}`}
-                        className="underline underline-offset-2 hover:text-[#F0C982]"
-                      >
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+            <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:text-left">
+              {quickLinks.map(([label, id]) => (
+                <li key={id}>
+                  <Link
+                    href={`/#${id}`}
+                    className="underline underline-offset-2 hover:text-[#F0C982]"
+                  >
+                    {label}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </nav>
         </div>
         <p className="mt-5 font-body text-[15px] leading-6 sm:text-[18px]">

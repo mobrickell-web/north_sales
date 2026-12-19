@@ -29,7 +29,11 @@ const BRAND = {
 const LOGO_CID = "north-logo-01";
 
 export function getEmailLogoAttachment() {
-  const logoPath = path.join(process.cwd(), "public", siteLogo.src);
+  const logoPath = path.join(
+    process.cwd(),
+    "public",
+    decodeURIComponent(siteLogo.src),
+  );
   return {
     filename: path.basename(logoPath),
     content: readFileSync(logoPath),
