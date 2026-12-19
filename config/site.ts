@@ -1284,7 +1284,7 @@ export const siteConfig = {
       ] as const,
       body: "With 40 years of B2B sales leadership and execution experience, we know what questions to ask and where to look to identify opportunities for improvement, strengthen sales systems and improve bottom-line results.",
       ctaLabel: "Schedule a 15-Minute Introductory Call",
-      headerCtaLines: ["Schedule an", "Introductory Call"] as const,
+      headerCtaLines: ["Schedule a 15-Minute", "Introductory Call"] as const,
       emphasis:
         "Maximize the potential of your existing sales team without necessarily hiring more salespeople.",
     },
